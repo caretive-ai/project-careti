@@ -63,6 +63,29 @@ export class AnthropicHandler implements ApiHandler {
 			budget_tokens !== 0
 		)
 
+		// CARETI MODIFICATION: Claude 4.6+/5.x는 adaptive thinking 세대 — API가
+		// thinking.type "enabled"(+budget_tokens)를 거부하고
+		// thinking.type "adaptive" + output_config.effort를 요구한다 (업스트림 resolveClaudeThinkingEra와 동일 규칙)
+		const isAdaptiveThinkingEra = (() => {
+			// minor는 1~2자리로 제한해 날짜 스냅샷 접미사(예: claude-sonnet-4-20250514)를 배제
+			const m = /claude-(?:opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/.exec(modelId)
+			if (!m) {
+				return false
+			}
+			const major = Number(m[1])
+			const minor = m[2] !== undefined ? Number(m[2]) : 0
+			return major >= 5 || (major === 4 && minor >= 6)
+		})()
+		// thinking budget 슬라이더 값을 adaptive 세대의 effort 단계로 매핑
+		const adaptiveEffort = budget_tokens <= 8192 ? "low" : budget_tokens <= 32768 ? "medium" : "high"
+		const thinkingParam = reasoningOn
+			? isAdaptiveThinkingEra
+				? ({ type: "adaptive" } as unknown as Anthropic.ThinkingConfigParam)
+				: ({ type: "enabled", budget_tokens: budget_tokens } as Anthropic.ThinkingConfigParam)
+			: undefined
+		const adaptiveOutputConfig =
+			reasoningOn && isAdaptiveThinkingEra ? ({ output_config: { effort: adaptiveEffort } } as object) : {}
+
 		switch (modelId) {
 			// 'latest' alias does not support cache_control
 			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 5.x/4.6+ 추가, retire된 claude-3 세대 제거
@@ -101,7 +124,8 @@ export class AnthropicHandler implements ApiHandler {
 				stream = await client.messages.create(
 					{
 						model: modelId,
-						thinking: reasoningOn ? { type: "enabled", budget_tokens: budget_tokens } : undefined,
+						thinking: thinkingParam,
+						...adaptiveOutputConfig,
 						max_tokens: model.info.maxTokens || 8192,
 						// "Thinking isn’t compatible with temperature, top_p, or top_k modifications as well as forced tool use."
 						// (https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking#important-considerations-when-using-extended-thinking)

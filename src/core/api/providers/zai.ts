@@ -99,7 +99,12 @@ export class ZAiHandler implements ApiHandler {
 			...convertToOpenAiMessages(messages),
 		]
 		// CARETI MODIFICATION: Enable thinking mode for GLM-4.7/4.5 models
-		const supportsThinking = model.id.startsWith("glm-4.7") || model.id.startsWith("glm-4.5")
+		// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — glm-5.x/4.6도 thinking 지원
+		const supportsThinking =
+			model.id.startsWith("glm-5") ||
+			model.id.startsWith("glm-4.7") ||
+			model.id.startsWith("glm-4.6") ||
+			model.id.startsWith("glm-4.5")
 		const thinkingParam = supportsThinking ? { thinking: { type: "enabled" } } : {}
 
 		const stream: any = await client.chat.completions.create({

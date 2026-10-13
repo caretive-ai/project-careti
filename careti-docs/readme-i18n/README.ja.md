@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>Cline設定そのまま、より多くの機能、266モデル対応、毎月無料クレジット</strong></p>
+  <p><strong>Cline設定そのまま、より多くの機能、312モデル対応、毎月無料クレジット</strong></p>
 
 > [v0.4.8 アップデート] **メッセージキューシステム / ESC即キャンセル / CLIエージェントモード / 無限ローディング修正**
 
@@ -89,7 +89,7 @@
 **Clineユーザーならすぐ始められます。**
 
 - 既存のCline設定/アカウントそのまま使用
-- 31プロバイダー、266モデル対応
+- 31プロバイダー、312モデル対応
 - Caretiアカウント無料クレジット
 - いつでもClineモードに切替可能
 

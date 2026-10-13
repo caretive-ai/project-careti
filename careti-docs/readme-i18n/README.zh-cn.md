@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>直接使用Cline设置，更多功能，266个模型，每月免费额度</strong></p>
+  <p><strong>直接使用Cline设置，更多功能，312个模型，每月免费额度</strong></p>
 
 > [v0.4.8 更新] **消息队列系统 / ESC即时取消 / CLI代理模式 / 无限加载修复**
 
@@ -89,7 +89,7 @@
 **Cline用户可以立即开始。**
 
 - 直接使用现有Cline设置/账户
-- 31个提供商，266个模型支持
+- 31个提供商，312个模型支持
 - Careti账户免费额度
 - 随时切换到Cline模式
 

@@ -35,14 +35,14 @@ describe("GeminiHandler thinking config", () => {
 
 		const handler = new GeminiHandler({
 			geminiApiKey: "test",
-			apiModelId: "gemini-3-pro-preview",
+			apiModelId: "gemini-3.1-pro-preview",
 			thinkingBudgetTokens: 0,
 		} as any)
 
 		sinon.stub(handler as any, "ensureClient").returns(fakeClient)
 		sinon.stub(handler as any, "getModel").returns({
-			id: "gemini-3-pro-preview",
-			info: { ...geminiModels["gemini-3-pro-preview"], thinkingConfig: undefined },
+			id: "gemini-3.1-pro-preview",
+			info: { ...geminiModels["gemini-3.1-pro-preview"], thinkingConfig: undefined },
 		})
 
 		const messages: ClineStorageMessage[] = [{ role: "user", content: "hi" }]

@@ -125,7 +125,8 @@ export class GeminiHandler implements ApiHandler {
 		let thinkingLevel: ThinkingLevel | undefined
 		if (thinkLevel === "high") {
 			thinkingLevel = ThinkingLevel.HIGH
-		} else if (thinkLevel === "low" || modelId.includes("gemini-3-pro")) {
+			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — gemini-3.x pro 계열 ID 패턴 반영
+		} else if (thinkLevel === "low" || /gemini-3[.\d]*-pro/.test(modelId)) {
 			thinkingLevel = ThinkingLevel.LOW
 		}
 

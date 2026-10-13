@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>Use your Cline settings as-is, with more features, 266 models, free monthly credits</strong></p>
+  <p><strong>Use your Cline settings as-is, with more features, 312 models, free monthly credits</strong></p>
 
 > [v0.4.8 Update] **Message Queue System / ESC Instant Cancel / CLI Agent Mode / Infinite Loading Fix**
 
@@ -89,7 +89,7 @@
 **Cline users can start right away.**
 
 - Use existing Cline settings/accounts as-is
-- 31 providers, 266 models supported
+- 31 providers, 312 models supported
 - Careti account free credits
 - Switch to Cline mode anytime
 

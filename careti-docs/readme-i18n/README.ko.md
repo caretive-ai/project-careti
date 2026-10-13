@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>Cline 설정 그대로, 더 많은 기능을, 266개 모델 지원, Careti계정 매월 무료 크레딧 지급</strong></p>
+  <p><strong>Cline 설정 그대로, 더 많은 기능을, 312개 모델 지원, Careti계정 매월 무료 크레딧 지급</strong></p>
 
 > [v0.4.8 업데이트] **메시지 큐 시스템 / ESC 즉시 취소 / CLI 에이전트 모드 / 무한 로딩 수정**
 
@@ -89,7 +89,7 @@
 **Cline 사용자라면 바로 시작하세요.**
 
 - 기존 Cline 설정/계정 그대로 사용
-- 31개 프로바이더, 266개 모델 지원
+- 31개 프로바이더, 312개 모델 지원
 - Careti 계정 무료 크레딧 지급
 - 언제든 Cline 모드로 전환 가능
 

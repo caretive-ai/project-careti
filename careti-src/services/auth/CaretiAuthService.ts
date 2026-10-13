@@ -283,11 +283,9 @@ export class CaretiAuthService {
 			throw new Error("Auth provider is not set")
 		}
 
-		console.log("restoreRefreshTokenAndRetrieveAuthInfo")
-
+		// CARETI MODIFICATION: 토큰이 포함된 auth 객체를 콘솔에 평문 출력하던 디버그 로그 제거 (보안)
 		try {
 			this._caretAuthInfo = await this.retrieveAuthInfo()
-			console.log("restoreRefreshTokenAndRetrieveAuthInfo", this._caretAuthInfo)
 			if (this._caretAuthInfo) {
 				this._authenticated = true
 				await this.sendAuthStatusUpdate()

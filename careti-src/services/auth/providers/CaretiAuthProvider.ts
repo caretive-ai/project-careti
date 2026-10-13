@@ -77,10 +77,6 @@ export class CaretiAuthProvider implements IAuthProvider {
 			const currentTime = Date.now() / 1000
 			const next5Min = currentTime + 5 * 60
 
-			console.log("expirationTime", expirationTime)
-			console.log("currentTime", currentTime)
-			console.log("next5Min", next5Min)
-
 			// Check if token is expired or will expire in the next 5 minutes
 			return expirationTime < next5Min // Access token is expired or about to expire
 		} catch (error) {
@@ -95,11 +91,11 @@ export class CaretiAuthProvider implements IAuthProvider {
 	 * @returns {Promise<CaretAuthInfo | null>} A promise that resolves with the auth info or null.
 	 */
 	async retrieveClineAuthInfo(controller: Controller): Promise<CaretAuthInfo | null> {
-		console.log("Retrieving auth info22222222")
+		// CARETI MODIFICATION: 토큰/시크릿을 콘솔에 평문 출력하던 디버그 로그 제거 (보안)
+		Logger.debug("[CaretiAuthProvider] Retrieving stored auth info")
 		try {
 			// Get the stored auth data from secure storage
 			const storedAuthDataString = controller.stateManager.getSecretKey("careti:caretAccountId")
-			console.log("storedAuthDataString", storedAuthDataString)
 
 			if (!storedAuthDataString) {
 				Logger.debug("No stored authentication data found")
@@ -116,8 +112,6 @@ export class CaretiAuthProvider implements IAuthProvider {
 				return null
 			}
 
-			console.log("storedAuthData", storedAuthData)
-
 			if (!storedAuthData.refreshToken || !storedAuthData?.idToken) {
 				console.error("No valid token found in stored authentication data")
 				controller.stateManager.setSecret("careti:caretAccountId", undefined)
@@ -125,7 +119,7 @@ export class CaretiAuthProvider implements IAuthProvider {
 			}
 
 			if (await this.shouldRefreshIdToken(storedAuthData.refreshToken, storedAuthData.expiresAt)) {
-				console.log("shouldRefreshIdToken", storedAuthData.refreshToken, storedAuthData.expiresAt)
+				Logger.debug("[CaretiAuthProvider] Access token near expiry; refreshing")
 				// Try to refresh the token using the refresh token
 				const authInfo = await this.refreshToken(storedAuthData.refreshToken)
 				const newAuthInfoString = JSON.stringify(authInfo)

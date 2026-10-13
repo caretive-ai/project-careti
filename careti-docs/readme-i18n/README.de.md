@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>Verwenden Sie Ihre Cline-Einstellungen unverändert, mit mehr Funktionen, 266 Modellen, monatlichem Gratis-Guthaben</strong></p>
+  <p><strong>Verwenden Sie Ihre Cline-Einstellungen unverändert, mit mehr Funktionen, 312 Modellen, monatlichem Gratis-Guthaben</strong></p>
 
 > [v0.4.8 Update] **Nachrichtenwarteschlange / ESC Sofort-Abbruch / CLI Agent-Modus / Endlos-Laden behoben**
 
@@ -89,7 +89,7 @@
 **Cline-Benutzer können sofort loslegen.**
 
 - Bestehende Cline-Einstellungen/Konten unverändert verwenden
-- 31 Anbieter, 266 Modelle unterstützt
+- 31 Anbieter, 312 Modelle unterstützt
 - Careti-Konto Gratis-Guthaben
 - Jederzeit in den Cline-Modus wechseln
 

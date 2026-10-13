@@ -57,25 +57,33 @@ export class AnthropicHandler implements ApiHandler {
 
 		// Tools are available only when native tools are enabled.
 		const nativeToolsOn = tools?.length && tools?.length > 0
+		// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 5.x 세대(claude-opus-5 등)도 thinking 지원
 		const reasoningOn = !!(
-			(modelId.includes("3-7") || modelId.includes("4-") || modelId.includes("4-5")) &&
+			(modelId.includes("3-7") || modelId.includes("4-") || /-(opus|sonnet|haiku)-5/.test(modelId)) &&
 			budget_tokens !== 0
 		)
 
 		switch (modelId) {
 			// 'latest' alias does not support cache_control
+			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 5.x/4.6+ 추가, retire된 claude-3 세대 제거
+			case "claude-sonnet-5-5":
+			case "claude-opus-5-5":
+			case "claude-haiku-5-5":
+			case "claude-opus-5":
+			case "claude-sonnet-5":
+			case "claude-opus-4-8":
+			case "claude-opus-4-7":
+			case "claude-sonnet-4-6":
+			case "claude-opus-4-6":
 			case "claude-haiku-4-5-20251001":
 			case "claude-sonnet-4-5-20250929:1m":
 			case "claude-sonnet-4-5-20250929":
 			case "claude-sonnet-4-20250514":
 			case "claude-3-7-sonnet-20250219":
-			case "claude-3-5-sonnet-20241022":
 			case "claude-3-5-haiku-20241022":
 			case "claude-opus-4-5-20251101":
 			case "claude-opus-4-20250514":
-			case "claude-opus-4-1-20250805":
-			case "claude-3-opus-20240229":
-			case "claude-3-haiku-20240307": {
+			case "claude-opus-4-1-20250805": {
 				/*
 				The latest message will be the new user message, one before will be the assistant message from a previous request, and the user message before that will be a previously cached user message. So we need to mark the latest user message as ephemeral to cache it for the next request, and mark the second to last user message as ephemeral to let the server know the last message to retrieve from the cache for the current request..
 				*/

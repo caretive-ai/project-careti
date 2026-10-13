@@ -65,26 +65,8 @@ export class OpenAiNativeHandler implements ApiHandler {
 		const toolCallProcessor = new ToolCallProcessor()
 
 		switch (model.id) {
-			case "o1":
-			case "o1-preview":
-			case "o1-mini": {
-				// o1 doesn't support streaming, non-1 temp, or system prompt
-				const response = await client.chat.completions.create({
-					model: model.id,
-					messages: [{ role: "user", content: systemPrompt }, ...convertToOpenAiMessages(messages)],
-				})
-				yield {
-					type: "text",
-					text: response.choices[0]?.message.content || "",
-				}
-
-				yield* this.yieldUsage(model.info, response.usage)
-
-				break
-			}
-			case "o4-mini":
-			case "o3":
-			case "o3-mini": {
+			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 폐기된 o1/o4-mini/o3-mini 분기 제거
+			case "o3": {
 				const stream = await client.chat.completions.create({
 					model: model.id,
 					messages: [{ role: "developer", content: systemPrompt }, ...convertToOpenAiMessages(messages)],
@@ -108,12 +90,26 @@ export class OpenAiNativeHandler implements ApiHandler {
 				}
 				break
 			}
-			case "gpt-5-2025-08-07":
-			case "gpt-5-mini-2025-08-07":
-			case "gpt-5-nano-2025-08-07":
-			case "gpt-5.1-2025-11-13":
-			case "gpt-5.1-chat-latest":
-			case "gpt-5.1": {
+			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — gpt-5/6 계열 전체를
+			// reasoning_effort + temperature:1 분기로 라우팅 (dated/chat-latest ID는 폐기)
+			case "gpt-5":
+			case "gpt-5-mini":
+			case "gpt-5-nano":
+			case "gpt-5.1":
+			case "gpt-5.2":
+			case "gpt-5.3-codex":
+			case "gpt-5.4":
+			case "gpt-5.4-mini":
+			case "gpt-5.4-nano":
+			case "gpt-5.5":
+			case "gpt-5.6":
+			case "gpt-5.6-sol":
+			case "gpt-5.6-luna":
+			case "gpt-5.6-terra":
+			case "gpt-6-sol":
+			case "gpt-6-luna":
+			case "gpt-6-astra":
+			case "gpt-6.1-sol": {
 				const stream = await client.chat.completions.create({
 					model: model.id,
 					temperature: 1,

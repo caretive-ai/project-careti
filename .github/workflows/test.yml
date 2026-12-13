@@ -60,7 +60,8 @@ jobs:
             fail-fast: false
             matrix:
                 os: [ubuntu-latest, windows-latest]
-        runs-on: ${{ matrix.os }}
+        # CARETI MODIFICATION: ubuntu-latest(26.04)에서 sharp 사용 테스트 중 확장 호스트가 죽어 Linux는 24.04로 고정
+        runs-on: ${{ matrix.os == 'ubuntu-latest' && 'ubuntu-24.04' || matrix.os }}
         name: ${{ matrix.os == 'ubuntu-latest' && 'test' || format('test ({0})', matrix.os) }}
         defaults:
             run:

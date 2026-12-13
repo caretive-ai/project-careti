@@ -221,7 +221,7 @@ Clineで対応していないモデルをCaretiで使用できます。
 ## 📞 サポート
 
 - 🏠 https://careti.ai
-- 💬 https://discord.gg/WB6yaR89YN
+- 💬 https://careti.ai/discord
 - 🐛 [GitHub Issues](https://github.com/caretive-ai/project-careti/issues)
 
 ---

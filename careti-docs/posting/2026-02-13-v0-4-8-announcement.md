@@ -55,7 +55,7 @@ VS Code Marketplace에서 **Careti**를 검색하거나, 이미 설치되어 있
 
 🔗 [VS Code Marketplace에서 설치](https://marketplace.visualstudio.com/items?itemName=caretive.careti)
 📖 [문서](https://docs.careti.ai/ko/getting-started/what-is-careti)
-💬 [Discord](https://discord.gg/WB6yaR89YN)
+💬 [Discord](https://careti.ai/discord)
 
 ---
 

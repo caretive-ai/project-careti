@@ -52,7 +52,7 @@ Search for **Careti** in the VS Code Marketplace, or it will auto-update if alre
 
 🔗 [Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=caretive.careti)
 📖 [Documentation](https://docs.careti.ai/en/getting-started/what-is-careti)
-💬 [Discord](https://discord.gg/WB6yaR89YN)
+💬 [Discord](https://careti.ai/discord)
 
 ---
 

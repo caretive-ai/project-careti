@@ -221,7 +221,7 @@ Cline不支持的模型可在Careti中使用。
 ## 📞 支持
 
 - 🏠 https://careti.ai
-- 💬 https://discord.gg/WB6yaR89YN
+- 💬 https://careti.ai/discord
 - 🐛 [GitHub Issues](https://github.com/caretive-ai/project-careti/issues)
 
 ---

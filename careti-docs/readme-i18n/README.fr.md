@@ -221,7 +221,7 @@ Disponibles via le compte Careti même pour les modèles texte uniquement.
 ## 📞 Support
 
 - 🏠 https://careti.ai
-- 💬 https://discord.gg/WB6yaR89YN
+- 💬 https://careti.ai/discord
 - 🐛 [GitHub Issues](https://github.com/caretive-ai/project-careti/issues)
 
 ---

@@ -11,6 +11,8 @@ concurrency:
 jobs:
   trigger-integration-test:
     name: Run Tests
+    # CARETI MODIFICATION: Cline 전용 비밀 키(CLINE_JETBRAINS_WORKFLOW_KEY)가 필요한 작업이라 포크에서는 건너뛴다
+    if: github.repository == 'cline/cline'
     runs-on: ubuntu-latest
     steps:
       - name: Generate GitHub App Token

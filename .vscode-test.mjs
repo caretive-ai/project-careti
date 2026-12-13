@@ -14,7 +14,9 @@ export default defineConfig({
 		require: ["./test-setup.js"],
 	},
 	workspaceFolder: "test-workspace",
-	version: "stable",
+	// CARETI MODIFICATION: "stable"은 실행 때마다 최신 VS Code를 받아 와서, 코드 변경 없이도 테스트가 깨진다
+	// (1.150.0에서 확장 호스트가 종료 코드 134로 죽음). 마지막으로 통과하던 시기의 버전으로 고정한다.
+	version: "1.130.0",
 	extensionDevelopmentPath: path.resolve("./"),
 	launchArgs: ["--disable-extensions"],
 })

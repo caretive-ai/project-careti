@@ -133,7 +133,7 @@ export class E2ETestHelper {
 			return null
 		}
 
-		await E2ETestHelper.waitUntil(async () => (await findSidebarFrame()) !== null)
+		await E2ETestHelper.waitUntil(async () => (await findSidebarFrame()) !== null, SIDEBAR_READY_TIMEOUT_MS)
 		return (await findSidebarFrame()) || page.mainFrame()
 	}
 
@@ -369,6 +369,13 @@ export const e2e = test
  * 10초 제한으로는 통과하지 못한다. 해당 지연이 해소되면 값을 줄인다.
  */
 export const FIRST_RESPONSE_TIMEOUT_MS = 30_000
+
+/**
+ * CARETI MODIFICATION: 사이드바 웹뷰가 나타날 때까지 기다리는 시간.
+ * 웹뷰는 확장 활성화가 끝나야 뜬다. GitHub Actions의 Windows 러너에서는 활성화에만
+ * 9~10초가 걸려(exthost.log 기준) 기본 10초 제한에 걸리는 실행이 나온다.
+ */
+export const SIDEBAR_READY_TIMEOUT_MS = 30_000
 
 export const E2E_WORKSPACE_TYPES = [
 	{ title: "Single Root", workspaceType: "single" },

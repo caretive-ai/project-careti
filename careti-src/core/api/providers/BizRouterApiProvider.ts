@@ -301,9 +301,6 @@ export class BizRouterHandler implements ApiHandler {
 		if (modelConfig.repetitionPenalty !== undefined && !isNaN(modelConfig.repetitionPenalty)) requestParams.repetition_penalty = modelConfig.repetitionPenalty
 		if (modelConfig.minP !== undefined && !isNaN(modelConfig.minP)) requestParams.min_p = modelConfig.minP
 
-		// CARETI MODIFICATION: Log request for debugging
-		console.log("[BizRouterHandler] 🔍 API Request params:", JSON.stringify(requestParams, null, 2))
-
 		const stream = (await client.chat.completions.create(
 			requestParams,
 		)) as unknown as AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>

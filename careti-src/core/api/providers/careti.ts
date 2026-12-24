@@ -43,7 +43,6 @@ export class CaretHandler implements ApiHandler {
 
 	private async ensureClient(): Promise<OpenAI> {
 		const caretAccountAuthToken = await this._authService.getAuthToken()
-		console.log("caretAccountAuthToken====>", caretAccountAuthToken)
 		if (!caretAccountAuthToken) {
 			throw new Error(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE)
 		}

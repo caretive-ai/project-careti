@@ -306,8 +306,8 @@ export class ClineAuthProvider implements IAuthProvider {
 				throw new Error(errorData.error_description || "Failed to exchange authorization code for tokens")
 			}
 
+			// CARETI MODIFICATION: 토큰 교환 응답(액세스·리프레시 토큰)을 콘솔에 출력하던 로그 제거
 			const responseJSON = await response.json()
-			console.log("Token data received:", responseJSON)
 
 			const responseType: ClineAuthApiTokenExchangeResponse = responseJSON
 			const tokenData = responseType.data

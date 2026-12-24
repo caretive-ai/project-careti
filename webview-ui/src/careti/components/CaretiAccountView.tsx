@@ -33,10 +33,6 @@ type CachedData = {
 }
 
 const AccountView = ({ onDone, caretUser }: AccountViewProps) => {
-	const { apiConfiguration } = useExtensionState()
-	console.log("<===== account view apiConfiguration=====>", apiConfiguration)
-	console.log("<===== account view caretUser=====>", caretUser)
-
 	// CARETI MODIFICATION: Use absolute positioning in standalone mode to not cover avatar
 	return (
 		<div className={`${IS_STANDALONE ? "absolute" : "fixed"} inset-0 flex flex-col overflow-hidden pt-[10px] pl-[20px]`}>

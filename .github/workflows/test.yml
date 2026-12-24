@@ -119,6 +119,12 @@ jobs:
               run: |
                   npm run test:unit
 
+            # careti-src의 vitest 기반 테스트 (mocha의 test:unit과 별도 러너)
+            - name: Careti Unit Tests (vitest)
+              id: careti_vitest_tests
+              if: ${{ !cancelled() && steps.build_step.outcome == 'success' }}
+              run: npm run test:careti
+
             - name: Extension Integration Tests - Linux
               id: integration_tests_linux
               if: ${{ !cancelled() && steps.build_step.outcome == 'success' && runner.os == 'Linux' }}

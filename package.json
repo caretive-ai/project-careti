@@ -385,6 +385,7 @@
 		"install:all": "npm install && cd webview-ui && npm install",
 		"dev:webview": "cd webview-ui && npm run dev",
 		"build:webview": "cd webview-ui && npm run build",
+		"test:careti": "vitest run --config vitest.config.ts",
 		"test:webview": "cd webview-ui && npm run test",
 		"test:report": "bash scripts/test-report.sh",
 		"test:report:json": "bash scripts/test-report-json.sh",

@@ -57,3 +57,6 @@ opencode
 packages/app/src-tauri/target/
 desktop/src-tauri/target/
 desktop/node_modules/
+
+# CrossValidationTest가 실행할 때마다 만드는 비교 결과
+careti-src/__tests__/prompt-comparison.txt

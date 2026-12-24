@@ -37,7 +37,9 @@ npm run tauri build    # 프로덕션 빌드
 | 명령어 | 설명 |
 |--------|------|
 | `npm run test:unit` | 백엔드 유닛 테스트 (mocha) |
+| `npm run test:careti` | careti-src의 vitest 기반 테스트 (루트 `vitest.config.ts`) |
 | `npm run test:webview` | 웹뷰 테스트 (vitest) |
+| `npm run test:e2e` | E2E 테스트 (playwright, VS Code 실행) |
 | `npm run test:report` | 전체 테스트 실행 및 요약 보고서 |
 | `npm run test:report:json` | JSON 형식 테스트 결과 (AI 파싱용) |
 
@@ -52,9 +54,13 @@ npm run tauri build    # 프로덕션 빌드
 - StateManager 테스트: `src/shared/proto-conversions/models/__tests__/state-manager-api-config.test.ts`
 - 웹뷰 테스트: `webview-ui/src/**/__tests__/`
 
-## 현재 테스트 상태 (2026-01-29)
-- Unit: 769+ passing, 7 failing (VRM/Vision 관련)
-- Webview: 140+ passing, 7 failing (i18n 조사 처리)
+## 현재 테스트 상태 (2026-12-24)
+- Unit (mocha): 909 passing, 175 pending
+- Careti (vitest): 75 passing, 10 skipped (제품 변경을 따라오지 못한 테스트 7건은 `STALE` 주석과 함께 skip)
+- Webview: 152 passing
+- E2E: 10건 (Windows 로컬 통과)
+
+careti-src 테스트는 작성 방식에 따라 러너가 다르다. chai/sinon 테스트는 `.mocharc.json`의 `spec`에, vitest 테스트는 `vitest.config.ts`의 `include`에 경로가 있어야 실행된다.
 
 # CLI Testing
 

@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test"
-import { E2E_WORKSPACE_TYPES, e2e, setupCaretiApiKey } from "./utils/helpers"
+import { E2E_WORKSPACE_TYPES, e2e, FIRST_RESPONSE_TIMEOUT_MS, setupCaretiApiKey } from "./utils/helpers"
 
 e2e.describe("Diff Editor", () => {
 	E2E_WORKSPACE_TYPES.forEach(({ title, workspaceType }) => {
@@ -19,11 +19,16 @@ e2e.describe("Diff Editor", () => {
 
 			// CARETI MODIFICATION: Wait for mock server response instead of checking loading text
 			// Mock server returns "Hello! I'm a mock Cline API response." for this message
-			await expect(sidebar.getByText(/mock.*API response|Generated UUID/i).first()).toBeVisible({ timeout: 10000 })
+			await expect(sidebar.getByText(/mock.*API response|Generated UUID/i).first()).toBeVisible({
+				timeout: FIRST_RESPONSE_TIMEOUT_MS,
+			})
 
 			// Back to home page with history
 			// CARETI MODIFICATION: Match both button names
-			await sidebar.getByRole("button", { name: /New Task|Start New Task/i }).first().click()
+			await sidebar
+				.getByRole("button", { name: /New Task|Start New Task/i })
+				.first()
+				.click()
 			await expect(sidebar.getByText("Recent Tasks")).toBeVisible()
 			await expect(sidebar.getByText("Hello, Careti!")).toBeVisible() // History with the previous sent message
 
@@ -45,7 +50,6 @@ e2e.describe("Diff Editor", () => {
 			)
 			await diffEditor.click()
 			await expect(diffEditor).toBeVisible()
-
 		})
 	})
 })

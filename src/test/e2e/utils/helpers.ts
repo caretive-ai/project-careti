@@ -1,4 +1,4 @@
-import { mkdtempSync, type PathLike, readFileSync, type RmOptions, rmSync } from "node:fs"
+import { cpSync, existsSync, mkdtempSync, type PathLike, readFileSync, type RmOptions, rmSync, writeFileSync } from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 import { type ElectronApplication, expect, type Frame, type Page, test } from "@playwright/test"
@@ -6,12 +6,24 @@ import { downloadAndUnzipVSCode, SilentReporter } from "@vscode/test-electron"
 import { _electron } from "playwright"
 import { ClineApiServerMock } from "../fixtures/server"
 
+const E2E_ENV_FILE = path.join(__dirname, "../fixtures/workspace/evals.env")
+
+// CARETI MODIFICATION: 확장은 워크스페이스에 evals.env가 있을 때만 테스트 모드로 동작한다
+// (src/services/test/TestMode.ts). 테스트 모드가 아니면 태스크 시작 시 AGENTS 초기화 질문이
+// 응답을 기다려 mock 서버로 요청이 가지 않는다. 이 파일은 gitignore(*evals.env) 대상이라
+// CI와 새 클론에는 없으므로, 없을 때만 빈 파일을 만든다. 개발자가 둔 파일은 건드리지 않는다.
+export function ensureEvalsEnvFile(): void {
+	if (!existsSync(E2E_ENV_FILE)) {
+		writeFileSync(E2E_ENV_FILE, "# E2E 테스트 모드 표시 파일 (자동 생성). 환경 변수가 필요하면 KEY=VALUE 줄을 추가한다.\n")
+	}
+}
+
 // CARETI MODIFICATION: Load E2E test environment variables
 function loadEnvFile(): Record<string, string> {
 	const envVars: Record<string, string> = {}
 	try {
-		const envPath = path.join(__dirname, "../fixtures/workspace/evals.env")
-		const content = readFileSync(envPath, "utf-8")
+		ensureEvalsEnvFile()
+		const content = readFileSync(E2E_ENV_FILE, "utf-8")
 		for (const line of content.split("\n")) {
 			const trimmed = line.trim()
 			if (trimmed && !trimmed.startsWith("#")) {
@@ -149,7 +161,10 @@ export class E2ETestHelper {
 	}
 
 	public static async openClineSidebar(page: Page): Promise<void> {
-		await page.getByRole("tab", { name: /Cline|Caret/ }).locator("a").click()
+		await page
+			.getByRole("tab", { name: /Cline|Caret/ })
+			.locator("a")
+			.click()
 	}
 
 	public static async runCommandPalette(page: Page, command: string): Promise<void> {
@@ -287,7 +302,11 @@ export const e2e = test
 		},
 	})
 	.extend<{ app: ElectronApplication }>({
-		app: async ({ openVSCode, userDataDir, extensionsDir, workspaceType, workspaceDir, multiRootWorkspaceDir }, use) => {
+		app: async (
+			{ openVSCode, userDataDir, extensionsDir, workspaceType, workspaceDir, multiRootWorkspaceDir },
+			use,
+			testInfo,
+		) => {
 			const workspacePath = workspaceType === "single" ? workspaceDir : multiRootWorkspaceDir
 			const app = await openVSCode(workspacePath)
 
@@ -295,6 +314,18 @@ export const e2e = test
 				await use(app)
 			} finally {
 				await app.close()
+				// CARETI MODIFICATION: 실패한 테스트는 확장 호스트 로그를 결과 폴더에 남긴다.
+				// userDataDir은 아래에서 지워지므로 여기서 복사하지 않으면 원인을 볼 수 없다.
+				// CI는 실패 시 test-results/playwright/를 아티팩트로 올린다.
+				if (testInfo.status !== testInfo.expectedStatus) {
+					try {
+						cpSync(path.join(userDataDir, "logs"), E2ETestHelper.getResultsDir(testInfo.title, "logs"), {
+							recursive: true,
+						})
+					} catch (error) {
+						console.warn("Could not keep VS Code logs:", error)
+					}
+				}
 				// Cleanup in parallel
 				await Promise.allSettled([
 					E2ETestHelper.rmForRetries(userDataDir, { recursive: true }),
@@ -330,6 +361,14 @@ export const e2e = test
 			await use(sidebar)
 		},
 	})
+
+/**
+ * CARETI MODIFICATION: 메시지를 보낸 뒤 첫 응답(스트리밍 시작)까지 기다리는 시간.
+ * 태스크 시작 시 환경 정보를 모으면서 detectAvailableCliTools()가 CLI 도구 41개를
+ * where/which로 하나씩 동기 실행한다. Windows에서는 이 구간만 약 7초가 걸려
+ * 10초 제한으로는 통과하지 못한다. 해당 지연이 해소되면 값을 줄인다.
+ */
+export const FIRST_RESPONSE_TIMEOUT_MS = 30_000
 
 export const E2E_WORKSPACE_TYPES = [
 	{ title: "Single Root", workspaceType: "single" },

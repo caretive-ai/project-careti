@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test"
-import { e2e, setupCaretiApiKey } from "./utils/helpers"
+import { e2e, FIRST_RESPONSE_TIMEOUT_MS, setupCaretiApiKey } from "./utils/helpers"
 
 e2e("Chat - can send messages and switch between modes", async ({ sidebar, page }) => {
 	// CARETI MODIFICATION: Use Careti onboarding flow with mock server to avoid hanging connections
@@ -14,7 +14,9 @@ e2e("Chat - can send messages and switch between modes", async ({ sidebar, page 
 	await expect(inputbox).toHaveValue("")
 
 	// CARETI MODIFICATION: Wait for mock server response to complete before navigating
-	await expect(sidebar.getByText(/mock.*API response|Generated UUID/i).first()).toBeVisible({ timeout: 10000 })
+	await expect(sidebar.getByText(/mock.*API response|Generated UUID/i).first()).toBeVisible({
+		timeout: FIRST_RESPONSE_TIMEOUT_MS,
+	})
 
 	// Starting a new task should clear the current chat view and show the recent tasks
 	// CARETI MODIFICATION: Match both Cline and Caret button names
@@ -53,5 +55,4 @@ e2e("Chat - can send messages and switch between modes", async ({ sidebar, page 
 	// Add following text to verify it works correctly
 	await inputbox.pressSequentially("following text should be preserved")
 	await expect(inputbox).toHaveValue("@problems following text should be preserved")
-
 })

@@ -1,7 +1,7 @@
 // CARETI MODIFICATION: E2E tests for cancel/interrupt functionality
 // Uses Escape key pattern for cancellation (more reliable than button clicks)
 import { expect } from "@playwright/test"
-import { e2e, setupCaretiApiKey } from "./utils/helpers"
+import { e2e, FIRST_RESPONSE_TIMEOUT_MS, setupCaretiApiKey } from "./utils/helpers"
 
 e2e.describe("Cancel and Interrupt System", () => {
 	e2e("should show cancel button during streaming and cancel via Escape", async ({ sidebar, page }) => {
@@ -20,7 +20,7 @@ e2e.describe("Cancel and Interrupt System", () => {
 
 		// Cancel button should appear during streaming
 		const cancelButton = sidebar.getByRole("button", { name: /Cancel/i })
-		await expect(cancelButton).toBeVisible({ timeout: 15000 })
+		await expect(cancelButton).toBeVisible({ timeout: FIRST_RESPONSE_TIMEOUT_MS })
 
 		// Cancel using Escape key (double-press pattern)
 		await page.keyboard.press("Escape")
@@ -50,7 +50,7 @@ e2e.describe("Cancel and Interrupt System", () => {
 
 		// Wait for cancel button
 		const cancelButton = sidebar.getByRole("button", { name: /Cancel/i })
-		await expect(cancelButton).toBeVisible({ timeout: 10000 })
+		await expect(cancelButton).toBeVisible({ timeout: FIRST_RESPONSE_TIMEOUT_MS })
 
 		// Cancel using Escape
 		await page.keyboard.press("Escape")

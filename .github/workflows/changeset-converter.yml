@@ -1,15 +1,19 @@
 name: Changeset Converter
 run-name: Changeset Conversion
 
+# 자동 실행(PR 머지 시)은 꺼 두었다. Careti는 버전과 CHANGELOG를 수동으로 관리하고 있고,
+# 이 워크플로는 머지 때마다 실패했다:
+#   1. .changeset/*.md 10개가 Cline 패키지명 "claude-dev"를 가리켜 `changeset version`이 실패한다.
+#   2. changeset이 없어도 뒤쪽 단계가 변경 없는 CHANGELOG를 커밋하려다 실패한다.
+# changeset 기반 배포를 쓰기로 하면 위 두 가지를 고친 뒤 pull_request 트리거를 되살린다.
 on:
     workflow_dispatch:
-    pull_request:
-        types: [closed]
 
 env:
     REPO_PATH: ${{ github.repository }}
     GIT_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
-    NODE_VERSION: 20.18.1
+    # @changesets/write가 ESM 전용 human-id를 require하므로 require(esm)을 지원하는 Node가 필요하다.
+    NODE_VERSION: 22
 
 jobs:
     # Job 1: Create version bump PR when changesets are merged to main

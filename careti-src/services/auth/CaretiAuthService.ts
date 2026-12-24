@@ -250,7 +250,6 @@ export class CaretiAuthService {
 		}
 
 		try {
-			console.log("handleAuthCallback", authorizationCode, provider)
 			this._caretAuthInfo = await this._provider.signIn(this._controller, authorizationCode, provider)
 			this._authenticated = this._caretAuthInfo?.idToken !== undefined
 

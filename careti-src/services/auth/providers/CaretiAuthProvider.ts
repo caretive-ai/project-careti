@@ -289,7 +289,6 @@ export class CaretiAuthProvider implements IAuthProvider {
 			}
 
 			const responseJSON = await response.json()
-			console.log("Token data received:", responseJSON)
 
 			const responseType: CaretAuthApiTokenExchangeResponse = responseJSON
 			const tokenData = responseType.data
@@ -313,8 +312,6 @@ export class CaretiAuthProvider implements IAuthProvider {
 				expiresAt: new Date(tokenData.expiresAt).getTime() / 1000,
 				provider: this.name,
 			}
-
-			console.log("CaretAuthInfo", caretAuthInfo)
 
 			controller.stateManager.setSecret("careti:caretAccountId", JSON.stringify(caretAuthInfo))
 

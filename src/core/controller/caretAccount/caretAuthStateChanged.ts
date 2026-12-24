@@ -16,11 +16,6 @@ export async function caretAuthStateChanged(
 		// Store the user info directly in global state
 		controller.stateManager.setGlobalState("userInfo", request.user)
 
-		console.log("[CARET-HANDLER] 🔄 Careti auth state changed:", {
-			uid: request.user?.uid,
-			email: request.user?.email,
-		})
-
 		// Return the same user info
 		return CaretAuthState.create({ user: request.user })
 	} catch (error) {

@@ -423,8 +423,6 @@ export async function activate(context: vscode.ExtensionContext) {
 				const activeWebview = WebviewProvider.getVisibleInstance()
 				const controller = activeWebview?.controller
 
-				console.log("Secret changed: ", event.key, secretValue)
-
 				const authService =
 					event.key == "cline:clineAccountId"
 						? AuthService.getInstance(controller)

@@ -1,3 +1,6 @@
+// CARETI MODIFICATION: 출력이 끊긴 명령의 종료 판정은 careti-src 구현에 맡긴다
+import { createQuietCommandWatcher, readUntilCommandEnds } from "@careti/integrations/terminal/quiet-command"
+import { Logger } from "@services/logging/Logger"
 import { TerminalOutputFailureReason, telemetryService } from "@services/telemetry"
 import { EventEmitter } from "events"
 import * as vscode from "vscode"
@@ -40,6 +43,8 @@ export class TerminalProcess extends EventEmitter<TerminalProcessEvents> {
 		}
 
 		if (terminal.shellIntegration && terminal.shellIntegration.executeCommand) {
+			// CARETI MODIFICATION: 명령 실행 전에 만든다 (그 시점에 떠 있던 백그라운드 프로세스를 판정에서 빼기 위해)
+			const quietCommandWatcher = await createQuietCommandWatcher(() => terminal.processId)
 			// Track that we're using shell integration
 			const execution = terminal.shellIntegration.executeCommand(command)
 			const stream = execution.read()
@@ -48,46 +53,16 @@ export class TerminalProcess extends EventEmitter<TerminalProcessEvents> {
 			let didOutputNonCommand = false
 			let didEmitEmptyLine = false
 
-			// CARETI MODIFICATION: prevent Linux terminals from hanging forever by forcing completion when no output arrives
-			let lastOutputTime = Date.now()
-			const STREAM_IDLE_TIMEOUT = 5000 // 5 seconds without output = assume completed
-
-			const streamWithTimeout = async function* () {
-				const iterator = stream[Symbol.asyncIterator]()
-				let currentTimeout: NodeJS.Timeout | null = null
-
-				try {
-					while (true) {
-						const timeoutPromise: Promise<IteratorResult<string, any>> = new Promise((resolve) => {
-							currentTimeout = setTimeout(() => {
-								const idleTime = Date.now() - lastOutputTime
-								console.log(`[TerminalProcess] Stream idle for ${idleTime}ms, forcing completion`)
-								resolve({ done: true, value: undefined })
-							}, STREAM_IDLE_TIMEOUT)
-						})
-
-						const result = await Promise.race([iterator.next(), timeoutPromise])
-
-						if (currentTimeout) {
-							clearTimeout(currentTimeout)
-							currentTimeout = null
-						}
-
-						if (result.done) {
-							break
-						}
-
-						lastOutputTime = Date.now()
-						if (result.value !== undefined) {
-							yield result.value
-						}
-					}
-				} finally {
-					if (currentTimeout) {
-						clearTimeout(currentTimeout)
-					}
-				}
-			}
+			// CARETI MODIFICATION: prevent Linux terminals from hanging forever when the stream never closes.
+			// 출력이 5초 동안 없으면 명령이 끝났는지 확인한다. 명령이 띄운 프로세스가 아직 돌고 있으면 계속 기다린다.
+			const STREAM_IDLE_TIMEOUT = 5000
+			const streamWithTimeout = () =>
+				readUntilCommandEnds(stream, {
+					idleTimeoutMs: STREAM_IDLE_TIMEOUT,
+					shouldKeepWaiting: () => quietCommandWatcher.shouldKeepWaiting(),
+					onEndedWithoutSignal: (idleMs) =>
+						Logger.info(`[TerminalProcess] Stream idle for ${idleMs}ms and the command is gone, forcing completion`),
+				})
 
 			for await (let data of streamWithTimeout()) {
 				// 1. Process chunk and remove artifacts

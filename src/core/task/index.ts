@@ -18,17 +18,17 @@ import { getContextWindowInfo } from "@core/context/context-management/context-w
 import { FileContextTracker } from "@core/context/context-tracking/FileContextTracker"
 import { ModelContextTracker } from "@core/context/context-tracking/ModelContextTracker"
 import {
-    formatAgentsInitInstructions,
-    formatAgentsInitNotice,
-    getAgentsInitWorkflowInstructions,
-    getAgentsStandardStatus,
-    initializeAgentsContext,
+	formatAgentsInitInstructions,
+	formatAgentsInitNotice,
+	getAgentsInitWorkflowInstructions,
+	getAgentsStandardStatus,
+	initializeAgentsContext,
 } from "@core/context/instructions/user-instructions/agents-init"
 import { getGlobalClineRules, refreshClineRulesToggles } from "@core/context/instructions/user-instructions/cline-rules"
 import {
-    getLocalAgentsRules,
-    getLocalCaretRules,
-    refreshExternalRulesToggles,
+	getLocalAgentsRules,
+	getLocalCaretRules,
+	refreshExternalRulesToggles,
 } from "@core/context/instructions/user-instructions/external-rules"
 // CARETI MODIFICATION: Skills system - on-demand agent instructions
 import { discoverSkills, getAvailableSkills } from "@core/context/instructions/user-instructions/skills"
@@ -39,11 +39,11 @@ import { summarizeTask } from "@core/prompts/contextManagement"
 import { formatResponse } from "@core/prompts/responses"
 import { parseSlashCommands } from "@core/slash-commands"
 import {
-    ensureRulesDirectoryExists,
-    ensureTaskDirectoryExists,
-    GlobalFileNames,
-    getSavedApiConversationHistory,
-    getSavedClineMessages,
+	ensureRulesDirectoryExists,
+	ensureTaskDirectoryExists,
+	GlobalFileNames,
+	getSavedApiConversationHistory,
+	getSavedClineMessages,
 } from "@core/storage/disk"
 import { releaseTaskLock } from "@core/task/TaskLockUtils"
 import { isMultiRootEnabled } from "@core/workspace/multi-root-utils"
@@ -68,12 +68,12 @@ import { findLast, findLastIndex } from "@shared/array"
 import { combineApiRequests } from "@shared/combineApiRequests"
 import { combineCommandSequences } from "@shared/combineCommandSequences"
 import {
-    ClineApiReqCancelReason,
-    ClineApiReqInfo,
-    ClineAsk,
-    ClineMessage,
-    ClineSay,
-    COMMAND_CANCEL_TOKEN,
+	ClineApiReqCancelReason,
+	ClineApiReqInfo,
+	ClineAsk,
+	ClineMessage,
+	ClineSay,
+	COMMAND_CANCEL_TOKEN,
 } from "@shared/ExtensionMessage"
 import { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_LANGUAGE_SETTINGS, getLanguageKey, LanguageDisplay } from "@shared/Languages"
@@ -99,14 +99,14 @@ import { isSubagentCommand, transformClineCommand } from "@/integrations/cli-sub
 import { ClineError, ClineErrorType, ErrorService } from "@/services/error"
 import { TerminalHangStage, TerminalUserInterventionAction, telemetryService } from "@/services/telemetry"
 import {
-    ClineAssistantContent,
-    ClineAssistantRedactedThinkingBlock,
-    ClineContent,
-    ClineImageContentBlock,
-    ClineMessageModelInfo,
-    ClineStorageMessage,
-    ClineToolResponseContent,
-    ClineUserContent,
+	ClineAssistantContent,
+	ClineAssistantRedactedThinkingBlock,
+	ClineContent,
+	ClineImageContentBlock,
+	ClineMessageModelInfo,
+	ClineStorageMessage,
+	ClineToolResponseContent,
+	ClineUserContent,
 } from "@/shared/messages/content"
 import { ShowMessageType } from "@/shared/proto/index.host"
 import { isClineCliInstalled, isCliSubagentContext } from "@/utils/cli-detector"

@@ -3,7 +3,7 @@ import type { Socket } from "node:net"
 import { parse } from "node:url"
 import { v4 as uuidv4 } from "uuid"
 import type { BalanceResponse, OrganizationBalanceResponse, UserResponse } from "../../../../shared/ClineAccount"
-import { E2E_MOCK_API_RESPONSES, E2E_REGISTERED_MOCK_ENDPOINTS } from "./api"
+import { E2E_MOCK_API_RESPONSES, E2E_REGISTERED_MOCK_ENDPOINTS, pickCommandWaitResponse } from "./api"
 import { ClineDataMock } from "./data"
 
 const E2E_API_SERVER_PORT = 7777
@@ -398,6 +398,8 @@ export class ClineApiServerMock {
 						if (body.includes("edit_request")) {
 							responseText = E2E_MOCK_API_RESPONSES.EDIT_REQUEST
 						}
+						// CARETI MODIFICATION: 명령 실행 대기 E2E는 도구 결과에 따라 응답을 고른다
+						responseText = pickCommandWaitResponse(parsed.messages) ?? responseText
 						// CARETI MODIFICATION: match both branding variants
 						if (body.includes("[diff.test.ts] Hello, Cline!") || body.includes("[diff.test.ts] Hello, Careti!")) {
 							// The playwright test in diff.test.ts needs the "API Request..." text
@@ -414,9 +416,10 @@ export class ClineApiServerMock {
 							body.includes("cancel and resume")
 						const chunkDelay = isCancelTest ? 200 : 10
 						if (isCancelTest) {
-							responseText = Array.from({ length: 50 }, (_, i) => `Streaming chunk ${i + 1} of the cancel test response.`).join(
-								" ",
-							)
+							responseText = Array.from(
+								{ length: 50 },
+								(_, i) => `Streaming chunk ${i + 1} of the cancel test response.`,
+							).join(" ")
 						}
 
 						const generationId = `gen_${++controller.generationCounter}_${Date.now()}`

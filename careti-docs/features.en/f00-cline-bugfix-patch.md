@@ -46,7 +46,24 @@ Fixes a VS Code activation failure when both Careti and Cline are installed:
   - This is a breaking change for any user-defined keybindings or automation referencing the old `cline.*` command IDs in Careti.
   - Built-in keybindings/menus were updated accordingly.
 
-### 4. Future Bugfix Slot
+### 4. Waiting for Commands and the "Proceed While Running" Ask (command_output)
+Commands run by `execute_command` and `attempt_completion` **wait until the command finishes** before returning a result, as in upstream Cline.
+
+- **Symptoms (before the fix)**:
+  - A message typed after a command finished was not processed ("message swallowed").
+  - The auto-continue workaround (`autoContinueOnOutput`: continue right after the first output or after 1 second) made the model receive "still running" instead of the final output.
+- **Cause**:
+  - Upstream Cline raises a new `command_output` ask for every output chunk and lets the previous ask be ignored.
+  - Under the ask serialization of patch 2, the previous ask is not ignored. Later chunks queue on the mutex, and when the command finishes the first ask keeps holding the mutex while waiting for a response, so **no later ask can start**.
+- **Fix**:
+  - Keep **at most one** `command_output` ask. Output that arrives while it waits is appended to that ask's text.
+  - When the command completes, errors, or returns on timeout, the waiting ask is **always released** with a "proceed" response and then turned into a plain output message. If the command ends while the ask is still being registered, the release waits for the registration.
+  - Both tool handlers no longer pass `autoContinueOnOutput` (same call as upstream Cline).
+- **Unchanged behavior**:
+  - Clicking "Proceed While Running" returns immediately with a "still running" result. An auto-approved command running for more than 30 seconds triggers a notification.
+  - The 5-second idle timeout of patch 1 and the 3-second fallback without shell integration remain. As a result, **a command that prints nothing for more than 5 seconds is treated as completed even if it is still running** (known limitation).
+
+### 5. Future Bugfix Slot
 - Reserved for future Cline upstream or compatibility fixes.
 
 ---
@@ -64,6 +81,11 @@ Fixes a VS Code activation failure when both Careti and Cline are installed:
 | **Task** | `src/core/task/index.ts` | Serializes asks with a mutex; abort-safe ask waiting; uses `lastAskTs` for validity. |
 | **Task** | `src/core/task/ToolExecutor.ts` | Harden non-parallel execution by pre-marking `didAlreadyUseTool` before complete-tool execution. |
 | **Tests** | `src/core/task/__tests__/TaskAskConcurrency.test.ts` | Regression tests for ask/say concurrency and sequential ask behavior. |
+| **Task** | `careti-src/core/task/command-output-ask.ts` | Keeps a single `command_output` ask; appends output and releases the ask when the command ends. |
+| **Task** | `src/core/task/index.ts` (`executeCommandTool`) | Calls the implementation above (ask/append/release); also releases on timeout. |
+| **Task** | `src/core/task/tools/handlers/ExecuteCommandToolHandler.ts`, `AttemptCompletionHandler.ts` | Stop passing `autoContinueOnOutput` (restored to the upstream call). |
+| **Tests** | `careti-src/core/task/__tests__/command-execution-wait.test.ts` | Regression tests for waiting, ask release, output append, timeout, proceed and cancel. |
+| **Tests** | `src/test/e2e/command.test.ts` | Checks in a real VS Code terminal that the final result of a 3-second command reaches the model. |
 | **VS Code** | `package.json` | Renames `contributes.commands` + menus + keybindings from `cline.*` → `caretive.careti.*`. |
 | **VS Code** | `src/registry.ts` | Uses `${publisher}.${name}` as command prefix to avoid Cline collisions. |
 | **Dev** | `src/dev/commands/tasks.ts` | Renames dev command IDs to `caretive.careti.dev.*`. |
@@ -85,7 +107,10 @@ Fixes a VS Code activation failure when both Careti and Cline are installed:
    - After `npm run package:release`, install the VSIX and confirm `HostProvider.workspace.executeCommandInTerminal` logs `success: true`.
 5. **Ask Concurrency**  
    - Trigger tool approval prompts repeatedly (e.g., `read_file` requiring approval) and confirm no `Current ask promise was ignored` errors.
-6. **Coexistence**  
+6. **Waiting for Commands**  
+   - Run a command that takes more than 3 seconds and confirm the tool result contains `Command executed` and the final output.
+   - Send a message right after the command finishes and confirm it is processed (no leftover ask blocking it).
+7. **Coexistence**  
    - Install both extensions (Careti + Cline) and confirm neither fails activation due to duplicate command IDs.
 
 ---

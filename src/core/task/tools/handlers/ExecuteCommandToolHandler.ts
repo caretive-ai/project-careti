@@ -240,9 +240,7 @@ export class ExecuteCommandToolHandler implements IFullyManagedTool {
 			finalCommand = `cd "${executionDir}" && ${actualCommand}`
 		}
 
-		const [userRejected, result] = await config.callbacks.executeCommandTool(finalCommand, timeoutSeconds, {
-			autoContinueOnOutput: true,
-		})
+		const [userRejected, result] = await config.callbacks.executeCommandTool(finalCommand, timeoutSeconds)
 
 		if (timeoutId) {
 			clearTimeout(timeoutId)

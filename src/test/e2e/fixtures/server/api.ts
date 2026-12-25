@@ -72,6 +72,50 @@ export const name = "cline"
 </diff>
 </replace_in_file>`
 
+// CARETI MODIFICATION: 명령 실행 대기 E2E (command.test.ts)용 응답.
+// 명령은 3초 뒤에 한 줄을 출력하고 끝난다. 출력 문자열은 명령 본문에 그대로 나오지 않게 이어 붙여 만든다
+// (요청 본문에서 "명령의 출력"과 "명령 자체"를 구분하기 위해서다).
+export const E2E_COMMAND_WAIT = {
+	PROMPT: "command_wait_request",
+	OUTPUT_MARKER: "careti-command-finished",
+	EXECUTED_WITH_OUTPUT: "COMMAND_EXECUTED_WITH_OUTPUT",
+	EXECUTED_NO_OUTPUT: "COMMAND_EXECUTED_NO_OUTPUT",
+	NOT_EXECUTED: "COMMAND_NOT_EXECUTED",
+}
+
+const command_wait_request = `I will run a command.
+
+<execute_command>
+<command>node -e "setTimeout(()=>console.log('careti-command-'+'finished'),3000)"</command>
+<requires_approval>true</requires_approval>
+</execute_command>`
+
+const commandWaitCompletion = (result: string) => `<attempt_completion>
+<result>${result}</result>
+</attempt_completion>`
+
+/**
+ * CARETI MODIFICATION: 명령 실행 대기 E2E의 대화라면 다음 응답을 고른다. 아니면 undefined.
+ * 도구 결과가 "Command executed"로 돌아왔는지, 그 안에 명령의 출력이 있는지를 응답 문구로 되돌려 준다.
+ */
+export function pickCommandWaitResponse(messages: unknown): string | undefined {
+	const conversation = JSON.stringify(Array.isArray(messages) ? messages.filter((message) => message?.role !== "system") : [])
+	if (!conversation.includes(E2E_COMMAND_WAIT.PROMPT)) {
+		return undefined
+	}
+	if (!conversation.includes("[execute_command for")) {
+		return command_wait_request
+	}
+	if (!conversation.includes("Command executed")) {
+		return commandWaitCompletion(E2E_COMMAND_WAIT.NOT_EXECUTED)
+	}
+	return commandWaitCompletion(
+		conversation.includes(E2E_COMMAND_WAIT.OUTPUT_MARKER)
+			? E2E_COMMAND_WAIT.EXECUTED_WITH_OUTPUT
+			: E2E_COMMAND_WAIT.EXECUTED_NO_OUTPUT,
+	)
+}
+
 export const E2E_MOCK_API_RESPONSES = {
 	DEFAULT: "Hello! I'm a mock Cline API response.",
 	REPLACE_REQUEST: replace_in_file,

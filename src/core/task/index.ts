@@ -1,6 +1,8 @@
 import { setTimeout as setTimeoutPromise } from "node:timers/promises"
 // CARETI MODIFICATION: import finish-reason handler for GLM4.7 loop fix
 import { shouldEndLoopByFinishReason } from "@careti/core/api/transform/finish-reason"
+// CARETI MODIFICATION: command_output 질문은 한 번에 하나만 두고 명령이 끝나면 푼다
+import { CommandOutputAsk } from "@careti/core/task/command-output-ask"
 // CARETI MODIFICATION: use careti image registry/scope from careti-src
 import { ImageRegistry } from "@careti/core/task/images/ImageRegistry"
 import { ImageScopeManager } from "@careti/core/task/images/ImageScopeManager"
@@ -2203,6 +2205,17 @@ export class Task {
 		let didResolveCommandOutputAsk = false
 		let autoContinueTimer: NodeJS.Timeout | null = null
 
+		// CARETI MODIFICATION: command_output 질문 관리는 careti-src 구현에 맡긴다 (ask 직렬화와 맞물린 교착 방지)
+		const commandOutputAsk = new CommandOutputAsk({
+			ask: (text) => this.ask("command_output", text),
+			say: (text) => this.say("command_output", text),
+			respondProceed: () => this.handleWebviewAskResponse("yesButtonClicked"),
+			getLastAskTs: () => this.taskState.lastAskTs,
+			getMessages: () => this.messageStateHandler.getClineMessages(),
+			updateMessage: (index, updates) => this.messageStateHandler.updateClineMessage(index, updates),
+			postStateToWebview: () => this.postStateToWebview(),
+		})
+
 		const resolvePendingCommandOutputAsk = async (reason: string) => {
 			if (!pendingCommandOutputAsk || didResolveCommandOutputAsk) {
 				return false
@@ -2212,25 +2225,13 @@ export class Task {
 			pendingCommandOutputAsk = false
 			autoResolvedCommandOutputAsk = true
 
+			// CARETI MODIFICATION: 질문을 응답 처리로 먼저 풀고 나서 출력 메시지로 바꾼다.
+			// 순서가 반대면 응답이 버려져 질문이 ask 뮤텍스를 쥔 채 남고, 다음 질문이 모두 막힌다.
 			try {
-				const clineMessages = this.messageStateHandler.getClineMessages()
-				const lastCommandOutputAskIndex = findLastIndex(
-					clineMessages,
-					(message) => message.type === "ask" && message.ask === "command_output",
-				)
-				if (lastCommandOutputAskIndex !== -1) {
-					await this.messageStateHandler.updateClineMessage(lastCommandOutputAskIndex, {
-						type: "say",
-						say: "command_output",
-						ask: undefined,
-					})
-					await this.postStateToWebview()
-				}
+				await commandOutputAsk.release()
 			} catch (error) {
 				Logger.error(`[Task ${this.taskId}] Failed to resolve command_output ask (${reason})`, error)
 			}
-
-			this.handleWebviewAskResponse("yesButtonClicked")
 			return true
 		}
 
@@ -2310,6 +2311,12 @@ export class Task {
 				return
 			}
 
+			// CARETI MODIFICATION: 질문이 이미 대기 중이면 새 질문을 띄우지 않고 출력만 덧붙인다
+			if (commandOutputAsk.isWaiting) {
+				await commandOutputAsk.append(chunk)
+				return
+			}
+
 			// Start timer to detect if buffer gets stuck
 			bufferStuckTimer = setTimeout(() => {
 				telemetryService.captureTerminalHang(TerminalHangStage.BUFFER_STUCK)
@@ -2318,7 +2325,7 @@ export class Task {
 
 			try {
 				pendingCommandOutputAsk = true
-				const { response, text, images, files } = await this.ask("command_output", chunk)
+				const { response, text, images, files } = await commandOutputAsk.ask(chunk) // CARETI MODIFICATION: 원본은 this.ask("command_output", chunk)
 				const wasAutoResolved = autoResolvedCommandOutputAsk
 				autoResolvedCommandOutputAsk = false
 				if (response === "yesButtonClicked") {
@@ -2465,6 +2472,7 @@ export class Task {
 					didContinue = true
 					clearAutoContinueTimer()
 					process.continue()
+					await resolvePendingCommandOutputAsk("timeout") // CARETI MODIFICATION: 타임아웃으로 돌아갈 때도 대기 중인 질문을 푼다
 
 					// Clear all our timers
 					if (chunkTimer) {

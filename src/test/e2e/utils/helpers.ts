@@ -364,11 +364,11 @@ export const e2e = test
 
 /**
  * CARETI MODIFICATION: 메시지를 보낸 뒤 첫 응답(스트리밍 시작)까지 기다리는 시간.
- * 태스크 시작 시 환경 정보를 모으면서 detectAvailableCliTools()가 CLI 도구 41개를
- * where/which로 하나씩 동기 실행한다. Windows에서는 이 구간만 약 7초가 걸려
- * 10초 제한으로는 통과하지 못한다. 해당 지연이 해소되면 값을 줄인다.
+ * CLI 도구 탐지가 Windows에서 약 7초를 막던 동안에는 30초로 두었다. 탐지를 PATH 직접
+ * 탐색으로 바꾼 뒤(careti-src/core/task/cli-tool-detection.ts) 원래 값인 10초로 되돌렸다.
+ * 이 값으로 통과하지 못하면 태스크 초기화가 다시 느려진 것이다.
  */
-export const FIRST_RESPONSE_TIMEOUT_MS = 30_000
+export const FIRST_RESPONSE_TIMEOUT_MS = 10_000
 
 /**
  * CARETI MODIFICATION: 사이드바 웹뷰가 나타날 때까지 기다리는 시간.

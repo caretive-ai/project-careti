@@ -17,7 +17,12 @@ Fixes the case where `executeCommandTool` hangs or shows the terminal with the `
 
 - **Issues**: Shell Integration streams sometimes never close (commands hang); terminal branding falls back to Cline.
 - **Fixes**:
-  - **Stream timeout**: force-complete if idle for 5 seconds (`STREAM_IDLE_TIMEOUT`).
+  - **Stream timeout**: when there is no output for 5 seconds (`STREAM_IDLE_TIMEOUT`), check whether the command has ended.
+    - If a process started by the command is still running under the shell, **keep waiting** (quiet long-running type checks, installs, builds).
+    - If not, assume only the end signal is missing and force-complete (the original purpose of this patch). Also force-complete when processes cannot be inspected.
+    - Background processes that were already running in the terminal before the command are not counted.
+    - Linux uses `/proc`, macOS uses `ps`. **Windows does not inspect processes and trusts the end signal** (many PowerShell commands run inside the shell, so child processes cannot tell them apart, and the end signal works).
+    - Before 2026-12-25, 5 seconds without output always meant completion, so running commands were reported as `Command executed` and their later output was dropped.
   - **Branding**: enforce Careti name/icon through `TerminalRegistry` and `executeCommandInTerminal`.
 
 ### 2. Tool Approval / Ask Concurrency (Fix: `Current ask promise was ignored`)
@@ -61,7 +66,7 @@ Commands run by `execute_command` and `attempt_completion` **wait until the comm
   - Both tool handlers no longer pass `autoContinueOnOutput` (same call as upstream Cline).
 - **Unchanged behavior**:
   - Clicking "Proceed While Running" returns immediately with a "still running" result. An auto-approved command running for more than 30 seconds triggers a notification.
-  - The 5-second idle timeout of patch 1 and the 3-second fallback without shell integration remain. As a result, **a command that prints nothing for more than 5 seconds is treated as completed even if it is still running** (known limitation).
+  - The 3-second fallback without shell integration remains. Silent periods follow patch 1. As a result, **a command that never ends (a dev server, for example) no longer moves on automatically when it is silent**; the user must click "Proceed While Running". Remaining limitation: on Linux and macOS, a command that runs only shell builtins silently for more than 5 seconds is still treated as completed.
 
 ### 5. Future Bugfix Slot
 - Reserved for future Cline upstream or compatibility fixes.
@@ -72,7 +77,7 @@ Commands run by `execute_command` and `attempt_completion` **wait until the comm
 
 | Area | File | Change Summary |
 | --- | --- | --- |
-| **Terminal** | `src/integrations/terminal/TerminalProcess.ts` | Added `STREAM_IDLE_TIMEOUT` wrapper; closes idle streams. |
+| **Terminal** | `src/integrations/terminal/TerminalProcess.ts` | Introduced `STREAM_IDLE_TIMEOUT`; calls the end decision in `careti-src` when output stops. |
 | **Terminal** | `src/integrations/terminal/TerminalRegistry.ts` | Introduced `getTerminalBranding()`, caches display name/icon in `initialize(context)`. |
 | **Terminal** | `src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts` | Uses `getTerminalBranding()` for ad-hoc terminal creation. |
 | **Main** | `src/extension.ts` | Calls `TerminalRegistry.initialize(context)` during activation. |
@@ -85,7 +90,9 @@ Commands run by `execute_command` and `attempt_completion` **wait until the comm
 | **Task** | `src/core/task/index.ts` (`executeCommandTool`) | Calls the implementation above (ask/append/release); also releases on timeout. |
 | **Task** | `src/core/task/tools/handlers/ExecuteCommandToolHandler.ts`, `AttemptCompletionHandler.ts` | Stop passing `autoContinueOnOutput` (restored to the upstream call). |
 | **Tests** | `careti-src/core/task/__tests__/command-execution-wait.test.ts` | Regression tests for waiting, ask release, output append, timeout, proceed and cancel. |
-| **Tests** | `src/test/e2e/command.test.ts` | Checks in a real VS Code terminal that the final result of a 3-second command reaches the model. |
+| **Tests** | `src/test/e2e/command.test.ts` | Checks in a real VS Code terminal that the final result reaches the model for a 3-second command and for a command that is silent for 8 seconds. |
+| **Terminal** | `careti-src/integrations/terminal/quiet-command.ts` | Decides whether a silent command has ended (child process lookup, stream reading). |
+| **Tests** | `careti-src/integrations/terminal/__tests__/quiet-command.test.ts` | Regression tests for the end decision. |
 | **VS Code** | `package.json` | Renames `contributes.commands` + menus + keybindings from `cline.*` → `caretive.careti.*`. |
 | **VS Code** | `src/registry.ts` | Uses `${publisher}.${name}` as command prefix to avoid Cline collisions. |
 | **Dev** | `src/dev/commands/tasks.ts` | Renames dev command IDs to `caretive.careti.dev.*`. |
@@ -98,7 +105,8 @@ Commands run by `execute_command` and `attempt_completion` **wait until the comm
 
 1. **Linux (with Shell Integration)**  
    - From VS Code dev host, ask Careti to run `node -v`, `npm -v`.  
-   - Ensure `TerminalProcess` emits `continue` within ~5 seconds and the task unblocks.
+   - Ensure `TerminalProcess` emits `continue` within ~5 seconds after the command ends and the task unblocks.
+   - Run a command that is silent for more than 5 seconds (e.g. `sleep 10 && echo done`) and confirm the output printed at the end (`done`) is in the result.
 2. **Linux (without Shell Integration / Cursor, etc.)**  
    - Confirm fallback branch (`terminal.sendText`) runs and auto-continues after ~3 seconds.
 3. **Branding**  

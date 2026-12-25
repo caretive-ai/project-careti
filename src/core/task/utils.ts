@@ -1,3 +1,5 @@
+// CARETI MODIFICATION: CLI 도구 탐지는 careti-src 구현을 먼저 쓴다 (PATH 직접 탐색)
+import { detectCliToolsInPath } from "@careti/core/task/cli-tool-detection"
 import { ApiHandler } from "@core/api"
 import { execSync } from "child_process"
 import { showSystemNotification } from "@/integrations/notifications"
@@ -109,6 +111,13 @@ const CLI_TOOLS = [
  * Uses 'which' command on Unix-like systems and 'where' on Windows
  */
 export async function detectAvailableCliTools(): Promise<string[]> {
+	// CARETI MODIFICATION: 아래 원본은 where/which를 41번 동기 실행해 Windows에서 6~7초를 막는다.
+	// PATH 폴더를 직접 읽는 구현(약 5ms)을 먼저 쓰고, 예외가 나면 원본으로 넘어간다.
+	try {
+		return await detectCliToolsInPath(CLI_TOOLS)
+	} catch {
+		// 원본 탐지로 폴백
+	}
 	const availableCommands: string[] = []
 	const isWindows = process.platform === "win32"
 	const checkCommand = isWindows ? "where" : "which"

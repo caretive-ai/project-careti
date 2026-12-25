@@ -6,6 +6,7 @@
 		"src/**/__tests__/*.ts",
 		"src/core/assistant-message/*.test.ts",
 		"careti-src/__tests__/prompt-system/mode-system.test.ts",
+		"careti-src/core/task/__tests__/*.ts",
 		"careti-src/core/task/tools/__tests__/*.ts",
 		"careti-src/core/api/**/__tests__/*.ts",
 		"careti-src/core/api/providers/__tests__/*.ts",

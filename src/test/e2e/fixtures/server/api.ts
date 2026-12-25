@@ -73,20 +73,24 @@ export const name = "cline"
 </replace_in_file>`
 
 // CARETI MODIFICATION: 명령 실행 대기 E2E (command.test.ts)용 응답.
-// 명령은 3초 뒤에 한 줄을 출력하고 끝난다. 출력 문자열은 명령 본문에 그대로 나오지 않게 이어 붙여 만든다
-// (요청 본문에서 "명령의 출력"과 "명령 자체"를 구분하기 위해서다).
+// 명령은 정해진 시간 뒤에 한 줄을 출력하고 끝난다. 출력 문자열은 명령 본문에 그대로 나오지 않게 이어 붙여 만든다
+// (요청 본문에서 "명령의 출력"과 "명령 자체"를 구분하기 위해서다). 출력에는 출력 시각을 넣어,
+// 도구 결과가 그로부터 얼마 뒤에 도착했는지 잴 수 있게 한다.
 export const E2E_COMMAND_WAIT = {
+	/** 3초 뒤에 출력하는 명령을 요청하게 하는 프롬프트 */
 	PROMPT: "command_wait_request",
+	/** 8초 동안 아무 출력이 없다가 출력하는 명령을 요청하게 하는 프롬프트 (5초 무출력 판정보다 길다) */
+	QUIET_PROMPT: "command_quiet_request",
 	OUTPUT_MARKER: "careti-command-finished",
 	EXECUTED_WITH_OUTPUT: "COMMAND_EXECUTED_WITH_OUTPUT",
 	EXECUTED_NO_OUTPUT: "COMMAND_EXECUTED_NO_OUTPUT",
 	NOT_EXECUTED: "COMMAND_NOT_EXECUTED",
 }
 
-const command_wait_request = `I will run a command.
+const commandWaitRequest = (delayMs: number) => `I will run a command.
 
 <execute_command>
-<command>node -e "setTimeout(()=>console.log('careti-command-'+'finished'),3000)"</command>
+<command>node -e "setTimeout(()=>console.log('careti-command-'+'finished at '+Date.now()),${delayMs})"</command>
 <requires_approval>true</requires_approval>
 </execute_command>`
 
@@ -100,19 +104,23 @@ const commandWaitCompletion = (result: string) => `<attempt_completion>
  */
 export function pickCommandWaitResponse(messages: unknown): string | undefined {
 	const conversation = JSON.stringify(Array.isArray(messages) ? messages.filter((message) => message?.role !== "system") : [])
-	if (!conversation.includes(E2E_COMMAND_WAIT.PROMPT)) {
+	const isQuietCommand = conversation.includes(E2E_COMMAND_WAIT.QUIET_PROMPT)
+	if (!isQuietCommand && !conversation.includes(E2E_COMMAND_WAIT.PROMPT)) {
 		return undefined
 	}
 	if (!conversation.includes("[execute_command for")) {
-		return command_wait_request
+		return commandWaitRequest(isQuietCommand ? 8_000 : 3_000)
 	}
 	if (!conversation.includes("Command executed")) {
 		return commandWaitCompletion(E2E_COMMAND_WAIT.NOT_EXECUTED)
 	}
+	const printedAt = conversation.match(new RegExp(`${E2E_COMMAND_WAIT.OUTPUT_MARKER} at (\\d{13})`))?.[1]
+	if (!printedAt) {
+		return commandWaitCompletion(E2E_COMMAND_WAIT.EXECUTED_NO_OUTPUT)
+	}
+	const lagMs = Date.now() - Number(printedAt)
 	return commandWaitCompletion(
-		conversation.includes(E2E_COMMAND_WAIT.OUTPUT_MARKER)
-			? E2E_COMMAND_WAIT.EXECUTED_WITH_OUTPUT
-			: E2E_COMMAND_WAIT.EXECUTED_NO_OUTPUT,
+		`${E2E_COMMAND_WAIT.EXECUTED_WITH_OUTPUT} (tool result arrived ${lagMs}ms after the command printed its last line)`,
 	)
 }
 

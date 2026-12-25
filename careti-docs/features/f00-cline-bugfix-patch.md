@@ -18,7 +18,12 @@ Linux + Shell Integration 조합에서 `executeCommandTool` 명령이 종료되�
 
 - **문제점**: Linux 환경에서 Shell Integration 스트림이 닫히지 않아 명령 수행이 멈추는 현상, CLI 터미널이 Cline 브랜딩으로 노출됨.
 - **해결책**:
-  - **터미널 스트림 타임아웃**: stream idle 시 5초 후 강제 완료 처리 (`STREAM_IDLE_TIMEOUT`).
+  - **터미널 스트림 타임아웃**: 출력이 5초 동안 없으면(`STREAM_IDLE_TIMEOUT`) 명령이 끝났는지 확인한다.
+    - 명령이 띄운 프로세스가 셸 아래에 아직 있으면 **계속 기다린다**(조용히 오래 도는 타입체크·설치·빌드).
+    - 없으면 종료 신호만 오지 않은 것으로 보고 강제 완료 처리한다(이 패치의 원래 목적). 프로세스를 조회할 수 없을 때도 강제 완료한다.
+    - 명령 실행 전부터 터미널에 떠 있던 백그라운드 프로세스는 세지 않는다.
+    - Linux는 `/proc`, macOS는 `ps`로 조회한다. **Windows는 조회하지 않고 종료 신호를 믿고 기다린다**(PowerShell 명령은 셸 안에서 실행되는 것이 많아 자식 프로세스로 가릴 수 없고, 종료 신호가 정상 동작한다).
+    - 2026-12-25 이전에는 출력이 5초 없으면 무조건 완료로 처리해, 실행 중인 명령이 `Command executed`로 보고되고 이후 출력이 버려졌다.
   - **브랜딩 일관성**: `TerminalRegistry`/`executeCommandInTerminal`에서 Careti 이름/아이콘 사용 강제.
 
 ### 2. 도구 승인/Ask 동시성 (Fix: `Current ask promise was ignored`)
@@ -62,7 +67,7 @@ Careti와 Cline을 동시에 설치했을 때 아래 오류로 Cline 활성화�
   - 두 도구 핸들러는 `autoContinueOnOutput`을 넘기지 않는다(Cline 원본과 같은 호출).
 - **유지되는 동작**:
   - 사용자가 "실행 중 진행"을 누르면 "아직 실행 중" 결과로 바로 돌아간다. 자동 승인된 명령이 30초 넘게 돌면 알림이 뜬다.
-  - 패치 1의 5초 idle 타임아웃과 Shell Integration 미지원 시 3초 폴백은 그대로다. 따라서 **5초 넘게 출력이 없는 명령은 실행 중이어도 완료로 판정**된다(알려진 한계).
+  - Shell Integration 미지원 시 3초 폴백은 그대로다. 출력이 없는 동안의 판정은 패치 1을 따른다. 따라서 **끝나지 않는 명령(개발 서버 등)은 출력이 없어도 자동으로 넘어가지 않고**, 사용자가 "실행 중 진행"을 눌러야 한다. 남은 한계: Linux·macOS에서 셸 내장 명령만으로 5초 넘게 출력 없이 도는 경우는 여전히 완료로 판정된다.
 
 ### 5. (추가될 버그픽스 공간)
 - *추후 Cline 원본의 버그나 호환성 문제가 발견되면 이곳에 기록합니다.*
@@ -73,7 +78,7 @@ Careti와 Cline을 동시에 설치했을 때 아래 오류로 Cline 활성화�
 
 | 영역 | 파일 | 변경 요약 |
 | --- | --- | --- |
-| **Terminal** | `src/integrations/terminal/TerminalProcess.ts` | `STREAM_IDLE_TIMEOUT` 래퍼 추가, idle 시 스트림 종료. |
+| **Terminal** | `src/integrations/terminal/TerminalProcess.ts` | `STREAM_IDLE_TIMEOUT` 도입. 출력이 끊기면 `careti-src`의 종료 판정을 호출. |
 | **Terminal** | `src/integrations/terminal/TerminalRegistry.ts` | `getTerminalBranding()` 도입, `initialize(context)`에서 displayName/아이콘 경로 캐시. |
 | **Terminal** | `src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts` | ad-hoc 터미널 생성 시에도 `getTerminalBranding()` 사용. |
 | **Main** | `src/extension.ts` | activate 초기에 `TerminalRegistry.initialize(context)` 호출. |
@@ -86,7 +91,9 @@ Careti와 Cline을 동시에 설치했을 때 아래 오류로 Cline 활성화�
 | **Task** | `src/core/task/index.ts` (`executeCommandTool`) | 위 구현 호출(질문/덧붙이기/해제), 타임아웃 복귀 시에도 해제. |
 | **Task** | `src/core/task/tools/handlers/ExecuteCommandToolHandler.ts`, `AttemptCompletionHandler.ts` | `autoContinueOnOutput` 전달 제거(Cline 원본 호출로 복원). |
 | **Tests** | `careti-src/core/task/__tests__/command-execution-wait.test.ts` | 명령 대기, 질문 해제, 출력 덧붙이기, 타임아웃·진행·취소 회귀 테스트. |
-| **Tests** | `src/test/e2e/command.test.ts` | 실제 VS Code 터미널에서 3초 걸리는 명령의 완료 결과가 모델에 전달되는지 확인. |
+| **Tests** | `src/test/e2e/command.test.ts` | 실제 VS Code 터미널에서 3초 걸리는 명령, 8초 동안 출력이 없는 명령의 완료 결과가 모델에 전달되는지 확인. |
+| **Terminal** | `careti-src/integrations/terminal/quiet-command.ts` | 출력이 끊긴 명령의 종료 판정(자식 프로세스 조회, 스트림 읽기). |
+| **Tests** | `careti-src/integrations/terminal/__tests__/quiet-command.test.ts` | 종료 판정 회귀 테스트. |
 | **VS Code** | `package.json` | `contributes.commands` + menus + keybindings의 `cline.*` → `caretive.careti.*` 변경. |
 | **VS Code** | `src/registry.ts` | command prefix를 `${publisher}.${name}`로 사용해 Cline과 충돌 방지. |
 | **Dev** | `src/dev/commands/tasks.ts` | dev command ID를 `caretive.careti.dev.*`로 변경. |
@@ -99,7 +106,8 @@ Careti와 Cline을 동시에 설치했을 때 아래 오류로 Cline 활성화�
 
 1. **Linux (Shell Integration 지원)**
    - VS Code Dev Host에서 Careti에게 `node -v`, `npm -v` 요청.
-   - 5초 내 `TerminalProcess`가 `continue` 이벤트를 emit하고 Task가 unblock 되는지 확인.
+   - 명령이 끝난 뒤 5초 내 `TerminalProcess`가 `continue` 이벤트를 emit하고 Task가 unblock 되는지 확인.
+   - `sleep 10 && echo done`처럼 5초 넘게 출력이 없는 명령을 실행해, 끝난 뒤의 출력(`done`)이 결과에 들어가는지 확인.
 2. **Linux (Shell Integration 미지원 / Cursor 등)**
    - fallback 분기(`terminal.sendText`)가 실행되고 3초 뒤 자동 continue 되는지 확인.
 3. **브랜딩**

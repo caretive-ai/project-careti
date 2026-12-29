@@ -9,6 +9,12 @@ import { ApiHandler, CommonApiHandlerOptions } from "../index"
 import { withRetry } from "../retry"
 import { sanitizeAnthropicMessages } from "../transform/anthropic-format"
 import { ApiStream } from "../transform/stream"
+// CARETI MODIFICATION: 모델 세대별 요청 규칙
+import { resolveClaudeRequestRules } from "@careti/core/api/providers/claude-request-rules"
+
+// CARETI MODIFICATION: 모델이 응답을 거절했을 때 보이는 문구
+const REFUSAL_NOTICE =
+	"The model refused to respond to this request (stop_reason: refusal). Try rephrasing the request or use a different model."
 
 interface AnthropicHandlerOptions extends CommonApiHandlerOptions {
 	apiKey?: string
@@ -57,38 +63,16 @@ export class AnthropicHandler implements ApiHandler {
 
 		// Tools are available only when native tools are enabled.
 		const nativeToolsOn = tools?.length && tools?.length > 0
-		// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 5.x 세대(claude-opus-5 등)도 thinking 지원
-		const reasoningOn = !!(
-			(modelId.includes("3-7") || modelId.includes("4-") || /-(opus|sonnet|haiku)-5/.test(modelId)) &&
-			budget_tokens !== 0
-		)
-
-		// CARETI MODIFICATION: Claude 4.6+/5.x는 adaptive thinking 세대 — API가
-		// thinking.type "enabled"(+budget_tokens)를 거부하고
-		// thinking.type "adaptive" + output_config.effort를 요구한다 (업스트림 resolveClaudeThinkingEra와 동일 규칙)
-		const isAdaptiveThinkingEra = (() => {
-			// minor는 1~2자리로 제한해 날짜 스냅샷 접미사(예: claude-sonnet-4-20250514)를 배제
-			const m = /claude-(?:opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2})(?!\d))?/.exec(modelId)
-			if (!m) {
-				return false
-			}
-			const major = Number(m[1])
-			const minor = m[2] !== undefined ? Number(m[2]) : 0
-			return major >= 5 || (major === 4 && minor >= 6)
-		})()
-		// thinking budget 슬라이더 값을 adaptive 세대의 effort 단계로 매핑
-		const adaptiveEffort = budget_tokens <= 8192 ? "low" : budget_tokens <= 32768 ? "medium" : "high"
-		const thinkingParam = reasoningOn
-			? isAdaptiveThinkingEra
-				? ({ type: "adaptive" } as unknown as Anthropic.ThinkingConfigParam)
-				: ({ type: "enabled", budget_tokens: budget_tokens } as Anthropic.ThinkingConfigParam)
-			: undefined
-		const adaptiveOutputConfig =
-			reasoningOn && isAdaptiveThinkingEra ? ({ output_config: { effort: adaptiveEffort } } as object) : {}
+		// CARETI MODIFICATION: 모델 세대별 요청 규칙(thinking 방식, effort, temperature, 도구 사용 강제)은
+		// careti-src에 있다. 세대에 맞지 않는 파라미터를 보내면 API가 400으로 거부한다
+		const requestRules = resolveClaudeRequestRules(modelId, budget_tokens)
 
 		switch (modelId) {
 			// 'latest' alias does not support cache_control
 			// CARETI MODIFICATION: 모델 카탈로그 현행화(2026-10) — 5.x/4.6+ 추가, retire된 claude-3 세대 제거
+			case "claude-sonnet-5-6":
+			case "claude-opus-5-6":
+			case "claude-fable-5-2":
 			case "claude-sonnet-5-5":
 			case "claude-opus-5-5":
 			case "claude-haiku-5-5":
@@ -124,12 +108,12 @@ export class AnthropicHandler implements ApiHandler {
 				stream = await client.messages.create(
 					{
 						model: modelId,
-						thinking: thinkingParam,
-						...adaptiveOutputConfig,
+						thinking: requestRules.thinking as unknown as Anthropic.ThinkingConfigParam,
+						...(requestRules.outputConfig ? ({ output_config: requestRules.outputConfig } as object) : {}),
 						max_tokens: model.info.maxTokens || 8192,
 						// "Thinking isn’t compatible with temperature, top_p, or top_k modifications as well as forced tool use."
 						// (https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking#important-considerations-when-using-extended-thinking)
-						temperature: reasoningOn ? undefined : 0,
+						temperature: requestRules.temperature, // CARETI MODIFICATION: 4.7 이후 세대는 temperature를 받지 않는다
 						system: [
 							{
 								text: systemPrompt,
@@ -146,7 +130,8 @@ export class AnthropicHandler implements ApiHandler {
 						// - auto: allows Claude to decide whether to call any provided tools or not. This is the default value when tools are provided.
 						// - any: tells Claude that it must use one of the provided tools, but doesn’t force a particular tool.
 						// NOTE: Forcing tool use when tools are provided will result in error when thinking is also enabled.
-						tool_choice: nativeToolsOn && !reasoningOn ? { type: "any" } : undefined,
+						// CARETI MODIFICATION: 5.x 세대는 thinking이 켜져 있어 도구 사용을 강제할 수 없다
+						tool_choice: nativeToolsOn && requestRules.canForceToolChoice ? { type: "any" } : undefined,
 					},
 					(() => {
 						// 1m context window beta header
@@ -202,6 +187,11 @@ export class AnthropicHandler implements ApiHandler {
 						type: "usage",
 						inputTokens: 0,
 						outputTokens: chunk.usage.output_tokens || 0,
+					}
+					// CARETI MODIFICATION: 안전 분류기가 요청을 거절하면 내용 없이 stop_reason "refusal"로 끝난다.
+					// 빈 응답으로 두면 원인을 알 수 없으므로 그 사실을 응답으로 보인다
+					if ((chunk.delta?.stop_reason as string | null | undefined) === "refusal") {
+						yield { type: "text", text: REFUSAL_NOTICE }
 					}
 					break
 				case "message_stop":

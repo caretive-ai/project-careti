@@ -9,19 +9,19 @@ Caret은 다양한 AI 모델과 제공자를 지원하여 여러분의 필요에
 3. **모델 선택**: 설정 페이지에서 사용하고 싶은 모델을 선택하세요
 
 
-> 📝 **업데이트**: 2026. 10. 13.  
+> 📝 **업데이트**: 2026. 12. 30.  
 > 📧 **문의**: [GitHub Issues](https://github.com/caretive-ai/project-careti/issues)
 
 # 📊 지원 모델 현황
 
-총 **31개 제공자**에서 **312개 고유 모델** (총 365개 모델 정의)을 지원합니다.
+총 **31개 제공자**에서 **315개 고유 모델** (총 368개 모델 정의)을 지원합니다.
 
 ## 🔍 제공자별 지원 모델
 
 | 제공자 | 모델 수 | 주요 모델 |
 |--------|---------|-----------|
 | **Caret** | 8개 | `gemini/gemini-3-pro-preview`, `gemini/gemini-3-flash-preview`, `gemini/gemini-2.5-pro` 외 5개 |
-| **Anthropic** | 19개 | `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-haiku-5-5` 외 16개 |
+| **Anthropic** | 22개 | `claude-sonnet-5-6`, `claude-opus-5-6`, `claude-fable-5-2` 외 19개 |
 | **Claudecode** | 8개 | `claude-haiku-4-5-20251001`, `claude-sonnet-4-5-20250929`, `claude-sonnet-4-20250514` 외 5개 |
 | **Bedrock** | 24개 | `anthropic.claude-sonnet-4-5-20250929-v1:0`, `anthropic.claude-sonnet-4-5-20250929-v1:0:1m`, `anthropic.claude-haiku-4-5-20251001-v1:0` 외 21개 |
 | **Vertex** | 34개 | `gemini-3-pro-preview`, `gemini-3-flash-preview`, `claude-sonnet-4-5@20250929` 외 31개 |
@@ -67,10 +67,13 @@ Caret은 다양한 AI 모델과 제공자를 지원하여 여러분의 필요에
 | `anthropic/claude-sonnet-4-5-20250929` | 8,192 | 200 | ✅ | 3 | 15 |
 | `anthropic/claude-haiku-4-5-20251001` | 8,192 | 200 | ✅ | 1 | 5 |
 
-### Anthropic (19개)
+### Anthropic (22개)
 
 | 모델명 | 최대 토큰 | 컨텍스트 윈도우 | 이미지 지원 | 입력 가격 ($/1M토큰) | 출력 가격 ($/1M토큰) |
 |--------|-----------|----------------|-------------|-----------|-----------|
+| `claude-sonnet-5-6` | 128,000 | 1,000,000 | ✅ | 2 | 10 |
+| `claude-opus-5-6` | 128,000 | 1,000,000 | ✅ | 4 | 20 |
+| `claude-fable-5-2` | 128,000 | 1,000,000 | ✅ | 8 | 40 |
 | `claude-sonnet-5-5` | 128,000 | 1,000,000 | ✅ | 2 | 10 |
 | `claude-opus-5-5` | 128,000 | 1,000,000 | ✅ | 4 | 20 |
 | `claude-haiku-5-5` | 128,000 | 1,000,000 | ✅ | 0.1 | 0.5 |
@@ -577,6 +580,6 @@ Caret은 다양한 AI 모델과 제공자를 지원하여 여러분의 필요에
 
 ---
 
-**총 312개 고유 AI 모델을 31개 제공자에서 지원합니다.**
+**총 315개 고유 AI 모델을 31개 제공자에서 지원합니다.**
 
 *이 문서는 자동으로 생성되었습니다. (`careti-scripts/generate-support-model-list.js`)*

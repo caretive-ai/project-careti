@@ -1,3 +1,4 @@
+import { claudeSupportsThinkingControl } from "@shared/claude-generation"
 import { anthropicModels, CLAUDE_SONNET_4_1M_SUFFIX } from "@shared/api"
 import { Mode } from "@shared/storage/types"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
@@ -114,7 +115,8 @@ export const AnthropicProvider = ({ showModelOptions, isPopup, currentMode }: An
 						</div>
 					)}
 
-					{SUPPORTED_ANTHROPIC_THINKING_MODELS.includes(selectedModelId) && (
+					{/* CARETI MODIFICATION: 위의 고정 목록에는 4.5 이후 모델이 없다. 세대로 판별한다 */}
+					{claudeSupportsThinkingControl(selectedModelId) && (
 						<ThinkingBudgetSlider currentMode={currentMode} maxBudget={selectedModelInfo.thinkingConfig?.maxBudget} />
 					)}
 

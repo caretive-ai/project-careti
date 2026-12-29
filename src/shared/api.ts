@@ -543,10 +543,42 @@ export const hicapModelInfoSaneDefaults: HicapCompatibleModelInfo = {
 // Anthropic
 // https://docs.anthropic.com/en/docs/about-claude/models // prices updated 2025-01-02
 export type AnthropicModelId = keyof typeof anthropicModels
-export const anthropicDefaultModelId: AnthropicModelId = "claude-sonnet-5-5"
+// CARETI MODIFICATION: 5.6 세대 추가(2026-12)에 맞춰 기본 모델을 현재 Sonnet으로 둔다
+export const anthropicDefaultModelId: AnthropicModelId = "claude-sonnet-5-6"
 export const ANTHROPIC_MIN_THINKING_BUDGET = 1_024
 export const ANTHROPIC_MAX_THINKING_BUDGET = 6_000
 export const anthropicModels = {
+	// CARETI MODIFICATION: 현재 세대 (2026-12). 가격은 100만 토큰당 USD. 캐시 쓰기는 입력의 1.25배
+	"claude-sonnet-5-6": {
+		maxTokens: 128000,
+		contextWindow: 1000000,
+		supportsImages: true,
+		supportsPromptCache: true,
+		inputPrice: 2,
+		outputPrice: 10,
+		cacheWritesPrice: 2.5,
+		cacheReadsPrice: 0.1,
+	},
+	"claude-opus-5-6": {
+		maxTokens: 128000,
+		contextWindow: 1000000,
+		supportsImages: true,
+		supportsPromptCache: true,
+		inputPrice: 4,
+		outputPrice: 20,
+		cacheWritesPrice: 5,
+		cacheReadsPrice: 0.2,
+	},
+	"claude-fable-5-2": {
+		maxTokens: 128000,
+		contextWindow: 1000000,
+		supportsImages: true,
+		supportsPromptCache: true,
+		inputPrice: 8,
+		outputPrice: 40,
+		cacheWritesPrice: 10,
+		cacheReadsPrice: 0.2,
+	},
 	"claude-sonnet-5-5": {
 		maxTokens: 128000,
 		contextWindow: 1000000,

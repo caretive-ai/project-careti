@@ -35,6 +35,24 @@ Automates AI provider setup: fetches model lists (LiteLLM, BizRouter), validates
 - LiteLLM flow: validate base URL → `/health` for healthy endpoints → `/v1/models` → intersection + normalization (`ollama_chat/` prefix removed, `:` → `-`).
 - UI: fetch button shows loading/error states, populates dropdown, and stores the chosen model/provider in settings.
 
+## 🤖 Claude Request Rules by Model Generation (Anthropic Provider)
+
+Each Claude generation accepts different Messages API parameters and rejects the wrong ones with a 400. The rules live in `careti-src/core/api/providers/claude-request-rules.ts`; `src/core/api/providers/anthropic.ts` only puts the result into the request. Models are identified by generation number, not by a list (`src/shared/claude-generation.ts`).
+
+| Generation | thinking | temperature | Forced tool use |
+| --- | --- | --- | --- |
+| 5.x (Opus, Sonnet, Haiku, Fable) | Always `adaptive`; cannot be turned off | Not sent | Never |
+| 4.7, 4.8 | `adaptive` only when enabled | Not sent | Only when thinking is off |
+| 4.6 | `adaptive` only when enabled | 0 only when thinking is off | Only when thinking is off |
+| 4.5 and older, 3.7 | `enabled` + `budget_tokens` only when enabled | 0 only when thinking is off | Only when thinking is off |
+
+- **Effort**: from 4.6 on, the thinking budget slider position is split in three and sent as `low`, `medium` or `high` (`output_config.effort`). On 5.x a slider value of 0 sends no effort, so the model default applies. Before 2026-12-30 the rule was "low up to 8,192", but the slider tops out at 6,000, so it was always `low`.
+- **Thinking text**: from 4.7 on the default is an empty string, so `display: "summarized"` is set explicitly.
+- **Refusals**: when `stop_reason` is `refusal`, a notice is shown instead of an empty response. Server-side `fallbacks` are not used.
+- **Settings view**: the thinking slider is shown by generation, not by a fixed list. The old list had no model newer than 4.5, so the slider did not appear for them.
+- **Model list**: `claude-sonnet-5-6` (default), `claude-opus-5-6` and `claude-fable-5-2` were added. `claude-haiku-5-5` is priced differently for prompts over 100K tokens, but the list only has the base tier, so the cost shown for long prompts is lower than the real cost.
+- Claude requests through other paths (Bedrock, Vertex, ...) do not use these rules.
+
 ## 🌐 Internationalization
 Provider labels/descriptions live under `providers.{id}.*` within `settings` namespace; 4 languages supported (e.g., `providers.naver-cloud.*`).
 

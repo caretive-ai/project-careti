@@ -197,6 +197,9 @@ let currentEffectiveLanguage: SupportedLanguage | null = null // ExtensionState�
 // Sovereign Cloud: 미국, 한국, 일본, 중국, 프랑스, 독일, 러시아
 const SUPPORTED_LANGUAGES: SupportedLanguage[] = ["ko", "en", "ja", "zh", "fr", "de", "ru"]
 
+/** 현재 언어에 번역이 없을 때 차례로 찾아볼 언어 */
+const FALLBACK_LANGUAGES: SupportedLanguage[] = ["en", "ko"]
+
 /**
  * 웹뷰 전역에 적용될 UI 언어를 설정합니다.
  * @param lang 설정할 언어 코드
@@ -516,15 +519,18 @@ export const t = (
 			}
 		}
 
-		// Fallback to Korean (temporary for development)
-		const koNamespaceData = translations.ko[namespace as keyof (typeof translations)["ko"]]
-		if (koNamespaceData) {
-			const value = getNestedValue(koNamespaceData, key)
-			if (value !== undefined && value !== null) {
-				result = replaceTemplateVariables(value, "ko", options, namespace)
-				// Cache the fallback result
-				performanceMonitor.setCachedTranslation(cacheKey, result)
-				return result
+		// 번역이 없으면 영어, 그다음 한국어 순으로 보인다 (예전에는 한국어로만 폴백해 다른 언어 UI에 한국어가 섞였다)
+		for (const fallbackLanguage of FALLBACK_LANGUAGES) {
+			const fallbackData =
+				translations[fallbackLanguage]?.[namespace as keyof (typeof translations)[typeof fallbackLanguage]]
+			if (fallbackData) {
+				const value = getNestedValue(fallbackData, key)
+				if (value !== undefined && value !== null) {
+					result = replaceTemplateVariables(value, fallbackLanguage, options, namespace)
+					// Cache the fallback result
+					performanceMonitor.setCachedTranslation(cacheKey, result)
+					return result
+				}
 			}
 		}
 
@@ -562,14 +568,17 @@ export const tWithLang = (key: string, language: SupportedLanguage, namespace: s
 			}
 		}
 
-		// Fallback to Korean (temporary for development)
-		const koNamespaceData = translations.ko[namespace as keyof (typeof translations)["ko"]]
-		if (koNamespaceData) {
-			const value = getNestedValue(koNamespaceData, key)
-			if (value) {
-				result = replaceTemplateVariables(value, "ko", undefined, namespace)
-				performanceMonitor.setCachedTranslation(cacheKey, result)
-				return result
+		// 번역이 없으면 영어, 그다음 한국어 순으로 보인다
+		for (const fallbackLanguage of FALLBACK_LANGUAGES) {
+			const fallbackData =
+				translations[fallbackLanguage]?.[namespace as keyof (typeof translations)[typeof fallbackLanguage]]
+			if (fallbackData) {
+				const value = getNestedValue(fallbackData, key)
+				if (value) {
+					result = replaceTemplateVariables(value, fallbackLanguage, undefined, namespace)
+					performanceMonitor.setCachedTranslation(cacheKey, result)
+					return result
+				}
 			}
 		}
 

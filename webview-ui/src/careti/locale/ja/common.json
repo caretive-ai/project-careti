@@ -60,7 +60,10 @@
 		"usageHistory": "利用履歴",
 		"paymentsHistory": "支払履歴",
 		"noUsageHistory": "利用履歴がありません",
-		"noPaymentHistory": "支払履歴がありません"
+		"noPaymentHistory": "支払履歴がありません",
+		"privacyPolicyUrl": "https://caretive.ai/privacy.en.html",
+		"termsOfServiceUrl": "https://caretive.ai/terms.en.html",
+		"totalCost": "コスト"
 	},
 	"common": {
 		"and": "と",
@@ -141,5 +144,14 @@
 		"title": "Caretiルールとワークフロー管理",
 		"docsLink": "ドキュメント",
 		"toggleError": "ルール切り替えエラー"
+	},
+	"chatInput": {
+		"placeholder": "@ でコンテキスト、/ でスラッシュコマンドとワークフロー、Shift を押しながらファイル/画像をドラッグ"
+	},
+	"focusChain": {
+		"allTasksCompleted": "すべてのタスクが完了しました！",
+		"clickToEditTitle": "クリックしてファイル内の To-Do リストを編集",
+		"newStepsMessage": "タスクを続けると新しいステップが生成されます",
+		"todoListLabel": "To-Do リスト"
 	}
 }

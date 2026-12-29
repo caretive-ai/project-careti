@@ -60,7 +60,10 @@
 		"usageHistory": "使用记录",
 		"paymentsHistory": "付款记录",
 		"noUsageHistory": "暂无使用记录",
-		"noPaymentHistory": "暂无付款记录"
+		"noPaymentHistory": "暂无付款记录",
+		"privacyPolicyUrl": "https://caretive.ai/privacy.en.html",
+		"termsOfServiceUrl": "https://caretive.ai/terms.en.html",
+		"totalCost": "费用"
 	},
 	"common": {
 		"and": "和",
@@ -141,5 +144,14 @@
 		"title": "Careti 规则和工作流管理",
 		"docsLink": "文档",
 		"toggleError": "规则切换错误"
+	},
+	"chatInput": {
+		"placeholder": "输入 @ 添加上下文，输入 / 使用斜杠命令和工作流，按住 Shift 拖入文件/图片"
+	},
+	"focusChain": {
+		"allTasksCompleted": "所有任务已完成！",
+		"clickToEditTitle": "点击在文件中编辑待办列表",
+		"newStepsMessage": "继续任务将生成新的步骤",
+		"todoListLabel": "待办列表"
 	}
 }

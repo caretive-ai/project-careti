@@ -48,7 +48,8 @@
 		"analyzeImagePath": "Pfad",
 		"analyzeImageQuestion": "Frage",
 		"analyzeImageCompleted": "Bildanalyse abgeschlossen",
-		"analyzeImageAnalyzing": "Bild wird analysiert..."
+		"analyzeImageAnalyzing": "Bild wird analysiert...",
+		"skillLoaded": "{{brandName}} hat den Skill geladen:"
 	},
 	"image": {
 		"dimensionError": "Bildabmessungen überschreiten 7500px",
@@ -464,5 +465,8 @@
 		"radio2": "Radio 2",
 		"tag": "Tag",
 		"textAreaPlaceholder": "Textbereich"
-	}
+	},
+	"explainChanges": "Änderungen erklären",
+	"explaining": "Wird erklärt...",
+	"planCreated": "Plan erstellt"
 }

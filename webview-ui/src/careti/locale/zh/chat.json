@@ -47,7 +47,8 @@
 		"analyzeImagePath": "路径",
 		"analyzeImageQuestion": "问题",
 		"analyzeImageCompleted": "图片分析完成",
-		"analyzeImageAnalyzing": "正在分析图片..."
+		"analyzeImageAnalyzing": "正在分析图片...",
+		"skillLoaded": "{{brandName}} 已加载技能："
 	},
 	"image": {
 		"dimensionError": "图像尺寸超过7500px",
@@ -464,5 +465,8 @@
 		"tag": "标签",
 		"textAreaPlaceholder": "文本区域"
 	},
-	"seeNewChanges": "See new changes"
+	"seeNewChanges": "See new changes",
+	"explainChanges": "解释更改",
+	"explaining": "正在解释...",
+	"planCreated": "计划已创建"
 }

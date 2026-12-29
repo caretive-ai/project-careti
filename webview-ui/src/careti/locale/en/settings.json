@@ -495,7 +495,13 @@
 			"extendedThinkingLink": "thinking mode configuration",
 			"description1": "LiteLLM provides a unified interface to access various LLM providers' models. See their",
 			"quickstartGuideLink": "quickstart guide",
-			"description2": "for more information."
+			"description2": "for more information.",
+			"baseUrlRequired": "Base URL is required",
+			"fetchError": "Failed to fetch models",
+			"fetchModels": "Fetch Models",
+			"fetchingModels": "Fetching models...",
+			"noModelsFound": "No models found",
+			"selectModelPlaceholder": "Select a model..."
 		},
 		"bizrouter": {
 			"name": "BizRouter",
@@ -776,5 +782,8 @@
 	"persona": {
 		"enablePersonaSystem": "Enable Persona System",
 		"description": "Enable the persona system to customize your AI assistant's personality and response style."
+	},
+	"about": {
+		"documentation_detailed": "Detailed documentation"
 	}
 }

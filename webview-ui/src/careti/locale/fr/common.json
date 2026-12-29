@@ -107,5 +107,51 @@
 		"deleteTask": "Supprimer la tâche",
 		"deleteTaskAriaLabel": "Supprimer la tâche",
 		"copyTask": "Copier la tâche"
+	},
+	"chatInput": {
+		"placeholder": "Tapez @ pour le contexte, / pour les commandes slash et les workflows, maintenez Maj pour glisser des fichiers/images"
+	},
+	"focusChain": {
+		"allTasksCompleted": "Toutes les tâches sont terminées !",
+		"clickToEditTitle": "Cliquez pour modifier la liste de tâches dans le fichier",
+		"newStepsMessage": "De nouvelles étapes seront générées si vous poursuivez la tâche",
+		"todoListLabel": "Liste de tâches"
+	},
+	"modelInfoView": {
+		"tokensSuffix": "/million de tokens"
+	},
+	"rules": {
+		"action": {
+			"newRuleFile": "Nouveau fichier de règles..."
+		},
+		"button": {
+			"changePersonaTemplate": "Changer le modèle de persona",
+			"selectPersonaTemplate": "Sélectionner un personnage modèle"
+		},
+		"description": {
+			"personaManagement": "Choisissez un persona d'IA adapté à votre style de programmation et à vos préférences.",
+			"rulesDescription": "Les règles vous permettent de fournir des consignes au niveau système. Considérez-les comme un moyen persistant d'inclure du contexte et des préférences pour vos projets ou globalement pour chaque conversation.",
+			"workflowsDescription": "Les workflows vous permettent de définir une série d'étapes que Careti exécute pour des tâches répétitives comme le déploiement de services ou la soumission de PR. Pour lancer un workflow, tapez /workflow-name dans le chat."
+		},
+		"docsLink": "Documentation",
+		"section": {
+			"globalRules": "Règles globales",
+			"globalWorkflows": "Workflows globaux",
+			"localWorkflows": "Workflows locaux",
+			"personaManagement": "Gestion des personas",
+			"workspaceRules": "Règles de l'espace de travail"
+		},
+		"subTitle": {
+			"CaretiRules": "Règles Careti (.agents/context)",
+			"caretiRules": "Règles Careti (.agents/context)",
+			"cursorRules": "Règles Cursor (.agents/context)",
+			"windsurfRules": "Règles Windsurf (.agents/context)"
+		},
+		"tab": {
+			"rules": "Règles",
+			"workflows": "Workflows"
+		},
+		"title": "Gestion des règles et workflows Careti",
+		"toggleError": "Erreur lors de l'activation de la règle"
 	}
 }

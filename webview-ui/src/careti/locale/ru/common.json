@@ -107,5 +107,51 @@
 		"deleteTask": "Удалить задачу",
 		"deleteTaskAriaLabel": "Удалить задачу",
 		"copyTask": "Копировать задачу"
+	},
+	"chatInput": {
+		"placeholder": "Введите @ для контекста, / для слэш-команд и рабочих процессов, удерживайте Shift, чтобы перетащить файлы/изображения"
+	},
+	"focusChain": {
+		"allTasksCompleted": "Все задачи выполнены!",
+		"clickToEditTitle": "Нажмите, чтобы изменить список задач в файле",
+		"newStepsMessage": "Если вы продолжите задачу, будут созданы новые шаги",
+		"todoListLabel": "Список задач"
+	},
+	"modelInfoView": {
+		"tokensSuffix": "/млн токенов"
+	},
+	"rules": {
+		"action": {
+			"newRuleFile": "Новый файл правил..."
+		},
+		"button": {
+			"changePersonaTemplate": "Изменить шаблон персоны",
+			"selectPersonaTemplate": "Выбрать шаблонного персонажа"
+		},
+		"description": {
+			"personaManagement": "Выберите ИИ-персону, соответствующую вашему стилю программирования и предпочтениям.",
+			"rulesDescription": "Правила позволяют задавать указания на системном уровне. Это постоянный способ добавлять контекст и предпочтения для ваших проектов или глобально для каждого диалога.",
+			"workflowsDescription": "Рабочие процессы позволяют задать последовательность шагов, которые Careti выполняет для повторяющихся задач, например развёртывания сервисов или отправки PR. Чтобы запустить рабочий процесс, введите /workflow-name в чате."
+		},
+		"docsLink": "Документация",
+		"section": {
+			"globalRules": "Глобальные правила",
+			"globalWorkflows": "Глобальные рабочие процессы",
+			"localWorkflows": "Локальные рабочие процессы",
+			"personaManagement": "Управление персонами",
+			"workspaceRules": "Правила рабочей области"
+		},
+		"subTitle": {
+			"CaretiRules": "Правила Careti (.agents/context)",
+			"caretiRules": "Правила Careti (.agents/context)",
+			"cursorRules": "Правила Cursor (.agents/context)",
+			"windsurfRules": "Правила Windsurf (.agents/context)"
+		},
+		"tab": {
+			"rules": "Правила",
+			"workflows": "Рабочие процессы"
+		},
+		"title": "Управление правилами и рабочими процессами Careti",
+		"toggleError": "Ошибка переключения правила"
 	}
 }

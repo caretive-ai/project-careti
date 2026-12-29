@@ -2,15 +2,20 @@
 	"mcp_integration": {
 		"sections": [
 			{
-				"content": "# MCP INTEGRATION\n\n## Model Context Protocol Support\n\nWhen MCP servers are connected, additional tools and resources extend your capabilities.\n\n**Available Tools**: use_mcp_tool for server-provided functionality\n**Available Resources**: access_mcp_resource for extended data sources\n\n## Mode Integration\n\n**CHATBOT Mode**: Access MCP resources for analysis and information gathering\n**AGENT Mode**: Full MCP tool usage for extended autonomous capabilities\n\n**Connected Servers**: {{mcp_servers_list}}",
-				"mode": "both",
-				"tokens": "~100",
+				"content": "# MCP INTEGRATION\n\nThe Model Context Protocol (MCP) connects you to servers that provide additional tools and resources.\n\nUse a connected server's tools with the `use_mcp_tool` tool and read its resources with the `access_mcp_resource` tool.\n\n## Connected MCP Servers\n\n{{mcp_servers_list}}",
+				"mode": "agent",
+				"tokens": "~60 + server list",
+				"conditional": "mcp_servers_available"
+			},
+			{
+				"content": "# MCP INTEGRATION\n\nMCP servers are connected, but MCP tools and resources are not available in CHATBOT mode. If the user's request needs them, suggest switching to AGENT mode.",
+				"mode": "chatbot",
+				"tokens": "~40",
 				"conditional": "mcp_servers_available"
 			}
 		]
 	},
 	"template_vars": {
-		"description": "MCP integration adapted from cline's mcp.ts with mode-aware restrictions",
-		"fallback": "No MCP servers currently connected"
+		"description": "MCP integration. The server list comes from the same formatter as cline's mcp.ts. CHATBOT mode is read-only, so it only gets a notice."
 	}
 }

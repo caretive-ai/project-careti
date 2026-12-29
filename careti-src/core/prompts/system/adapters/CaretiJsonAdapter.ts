@@ -1,7 +1,16 @@
+import { CHATBOT_ADVERTISED_TOOLS } from "@careti/core/modes/chatbot-tool-policy"
 import { IPromptSystem } from "@careti/core/prompts/system/IPromptSystem"
 import { JsonTemplateLoader } from "@careti/core/prompts/system/JsonTemplateLoader"
+import {
+	applyCaretTemplateVars,
+	buildCaretTemplateVars,
+	type CaretTemplateVars,
+	resolveClineToolPrompts,
+	TEMPLATE_CONDITIONS,
+} from "@careti/core/prompts/system/template-vars"
 import { CaretSystemPromptContext } from "@careti/core/prompts/system/types"
 import { API_PROVIDERS, CARETI_MODES } from "@careti/shared/constants/PromptSystemConstants"
+import { getCommandsSection } from "@core/prompts/system-prompt/components/commands"
 import { ClineToolSet } from "@core/prompts/system-prompt/registry/ClineToolSet"
 import { PromptBuilder } from "@core/prompts/system-prompt/registry/PromptBuilder"
 import { PromptRegistry } from "@core/prompts/system-prompt/registry/PromptRegistry"
@@ -48,6 +57,9 @@ export class CaretiJsonAdapter implements IPromptSystem {
 			Logger.debug(`[CaretiJsonAdapter] 🚀 Yolo mode enabled - skipping COLLABORATIVE_PRINCIPLES`)
 		}
 
+		// 자리 표시에 넣을 실제 환경 값 (작업 폴더, 셸, MCP 서버 목록 등)
+		const templateVars = await buildCaretTemplateVars(context, isChatbotMode)
+
 		const sectionNames = [
 			"BASE_PROMPT_INTRO",
 			"CHATBOT_AGENT_MODES", // CARETI MODIFICATION: Explicit mode system with PLAN/ACT rejection
@@ -65,7 +77,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 			context.auto_todo || context.task_progress ? "CARET_TODO_MANAGEMENT" : null,
 			context.task_progress ? "CARET_TASK_PROGRESS" : null,
 			"CARET_FEEDBACK_SYSTEM",
-			context.mcpHub?.getServers()?.length ? "CARET_MCP_INTEGRATION" : null,
+			templateVars.conditions.has(TEMPLATE_CONDITIONS.MCP_SERVERS_AVAILABLE) ? "CARET_MCP_INTEGRATION" : null,
 		].filter(Boolean) as string[]
 
 		Logger.debug(`[CaretiJsonAdapter] 📋 Selected sections: ${JSON.stringify(sectionNames)}`)
@@ -92,7 +104,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 					)
 				} else {
 					// Fallback to JSON template if Cline system fails
-					const sectionContent = this.getDynamicSection(template, isChatbotMode, context)
+					const sectionContent = this.getDynamicSection(template, isChatbotMode, context, templateVars)
 					if (sectionContent.trim()) {
 						promptParts.push(sectionContent)
 						Logger.debug(`[CaretiJsonAdapter] ✅ ${name}: loaded from JSON template (${sectionContent.length} chars)`)
@@ -110,7 +122,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 					Logger.debug(`[CaretiJsonAdapter] ⚠️ ${name}: empty content after formatting`)
 				}
 			} else {
-				const sectionContent = this.getDynamicSection(template, isChatbotMode, context)
+				const sectionContent = this.getDynamicSection(template, isChatbotMode, context, templateVars)
 				if (sectionContent.trim()) {
 					promptParts.push(sectionContent)
 					Logger.debug(`[CaretiJsonAdapter] ✅ ${name}: loaded (${sectionContent.length} chars)`)
@@ -147,6 +159,15 @@ export class CaretiJsonAdapter implements IPromptSystem {
 				Logger.debug(`[CaretiJsonAdapter] ✅ Cline tools section added at end (${clineToolsSection.length} chars)`)
 			} else {
 				Logger.debug(`[CaretiJsonAdapter] ❌ Backup tools section also failed!`)
+			}
+		}
+
+		// 스킬 목록. use_skill 도구는 스킬이 있을 때 도구 목록에 들어가지만, 어떤 스킬이 있는지는 여기서 알려 준다.
+		// 챗봇 모드는 use_skill을 쓸 수 없으므로 넣지 않는다. 문구는 Cline 프롬프트와 같은 구성요소를 쓴다.
+		if (!isChatbotMode) {
+			const skillsSection = await getCommandsSection({} as any, context)
+			if (skillsSection) {
+				promptParts.push(`# ${skillsSection}`)
 			}
 		}
 
@@ -310,7 +331,13 @@ export class CaretiJsonAdapter implements IPromptSystem {
 				Logger.debug(`[CaretiJsonAdapter] analyze_image tool enabled for text-only model`)
 			}
 
-			let filteredTools = toolPrompts.filter(
+			// 도구 설명의 자리 표시({{CWD}} 등)를 Cline과 같은 값으로 채운다
+			const resolvedToolPrompts = (await resolveClineToolPrompts(mockVariant as any, context, toolPrompts)) ?? toolPrompts
+			if (resolvedToolPrompts === toolPrompts) {
+				Logger.warn(`[CaretiJsonAdapter] Could not resolve tool prompt placeholders; using raw tool prompts`)
+			}
+
+			let filteredTools = resolvedToolPrompts.filter(
 				(toolPrompt: string) => !excludedTools.some((excluded) => toolPrompt.includes(`## ${excluded}`)),
 			)
 
@@ -354,16 +381,9 @@ export class CaretiJsonAdapter implements IPromptSystem {
 			}
 
 			if (isChatbotMode) {
-				// In CHATBOT mode, restrict to read-only and research tools
-				const allowedInChatbot = [
-					"read_file",
-					"list_files",
-					"search_files",
-					"list_code_definition_names",
-					"ask_followup_question",
-					"web_fetch",
-					"attempt_completion",
-				]
+				// In CHATBOT mode, restrict to read-only and research tools.
+				// 같은 목록으로 도구 실행기도 실행을 막는다 (chatbot-tool-policy)
+				const allowedInChatbot = CHATBOT_ADVERTISED_TOOLS
 				filteredTools = filteredTools.filter((toolPrompt: string) => {
 					const toolMatch = allowedInChatbot.some((allowed) => toolPrompt.includes(`## ${allowed}`))
 					return toolMatch
@@ -386,39 +406,44 @@ export class CaretiJsonAdapter implements IPromptSystem {
 	 * Gets content from a section based on its structure and the current mode.
 	 * Supports template variable substitution for dynamic content.
 	 */
-	private getDynamicSection(template: any, isChatbotMode: boolean, context?: CaretSystemPromptContext): string {
+	private getDynamicSection(
+		template: any,
+		isChatbotMode: boolean,
+		context: CaretSystemPromptContext | undefined,
+		vars: CaretTemplateVars,
+	): string {
 		let content = ""
 
 		// Handle new comprehensive JSON structure
 		if (template.collaborative_principles?.sections) {
-			content = this.processTemplateSections(template.collaborative_principles.sections, isChatbotMode)
+			content = this.processTemplateSections(template.collaborative_principles.sections, isChatbotMode, vars.conditions)
 		} else if (template.mode_system?.sections) {
-			content = this.processTemplateSections(template.mode_system.sections, isChatbotMode)
+			content = this.processTemplateSections(template.mode_system.sections, isChatbotMode, vars.conditions)
 		} else if (template.system_context?.sections) {
-			content = this.processTemplateSections(template.system_context.sections, isChatbotMode)
+			content = this.processTemplateSections(template.system_context.sections, isChatbotMode, vars.conditions)
 		} else if (template.behavior_directives?.persona) {
 			// Handle new AGENT_BEHAVIOR_DIRECTIVES.json
 			const directives = template.behavior_directives
 			const mode = isChatbotMode ? directives.modes.chatbot : directives.modes.agent
 			content = [mode.header, directives.persona, ...mode.directive].join("\n")
 		} else if (template.capabilities?.sections) {
-			content = this.processTemplateSections(template.capabilities.sections, isChatbotMode)
+			content = this.processTemplateSections(template.capabilities.sections, isChatbotMode, vars.conditions)
 		} else if (template.file_editing?.sections) {
-			content = this.processTemplateSections(template.file_editing.sections, isChatbotMode)
+			content = this.processTemplateSections(template.file_editing.sections, isChatbotMode, vars.conditions)
 		} else if (template.user_instructions?.sections) {
-			content = this.processTemplateSections(template.user_instructions.sections, isChatbotMode)
+			content = this.processTemplateSections(template.user_instructions.sections, isChatbotMode, vars.conditions)
 		} else if (template.task_objective?.sections) {
-			content = this.processTemplateSections(template.task_objective.sections, isChatbotMode)
+			content = this.processTemplateSections(template.task_objective.sections, isChatbotMode, vars.conditions)
 		} else if (template.behavior_rules?.sections) {
-			content = this.processTemplateSections(template.behavior_rules.sections, isChatbotMode)
+			content = this.processTemplateSections(template.behavior_rules.sections, isChatbotMode, vars.conditions)
 		} else if (template.action_strategy?.sections) {
-			content = this.processTemplateSections(template.action_strategy.sections, isChatbotMode)
+			content = this.processTemplateSections(template.action_strategy.sections, isChatbotMode, vars.conditions)
 		} else if (template.tool_system?.sections) {
 			// DEPRECATED: CARET_TOOL_SYSTEM.json is no longer used - Cline original tools used instead
 			console.warn(`[CaretiJsonAdapter] ⚠️ DEPRECATED: tool_system template found - using Cline original instead`)
-			content = this.processTemplateSections(template.tool_system.sections, isChatbotMode)
+			content = this.processTemplateSections(template.tool_system.sections, isChatbotMode, vars.conditions)
 		} else if (template.mcp_integration?.sections) {
-			content = this.processTemplateSections(template.mcp_integration.sections, isChatbotMode)
+			content = this.processTemplateSections(template.mcp_integration.sections, isChatbotMode, vars.conditions)
 		}
 		// Legacy format support
 		else if (template.add?.sections) {
@@ -434,15 +459,19 @@ export class CaretiJsonAdapter implements IPromptSystem {
 		}
 
 		// Apply template variable substitution
-		return this.substituteTemplateVars(content, isChatbotMode, context)
+		return this.substituteTemplateVars(content, context, vars)
 	}
 
 	/**
 	 * Processes template sections with mode filtering.
+	 * A section with "conditional" is kept only while that condition holds.
 	 */
-	private processTemplateSections(sections: any[], isChatbotMode: boolean): string {
+	private processTemplateSections(sections: any[], isChatbotMode: boolean, conditions: ReadonlySet<string>): string {
 		return sections
 			.filter((section) => {
+				if (section.conditional && !conditions.has(section.conditional)) {
+					return false
+				}
 				const mode = section.mode
 				if (!mode || mode === "both") {
 					return true
@@ -456,20 +485,16 @@ export class CaretiJsonAdapter implements IPromptSystem {
 	/**
 	 * Substitutes template variables with appropriate values.
 	 */
-	private substituteTemplateVars(content: string, isChatbotMode: boolean, context?: CaretSystemPromptContext): string {
-		// CARETI MODIFICATION: Add current_mode variable substitution
-		const currentMode = isChatbotMode ? "CHATBOT" : "AGENT"
-
-		const result = content
-			.replace(/\{\{current_mode\}\}/g, currentMode)
-			.replace(/\{\{working_dir\}\}/g, process.cwd())
-			.replace(/\{\{os\}\}/g, process.platform)
-			.replace(/\{\{shell\}\}/g, process.env.SHELL || "/bin/bash")
-			.replace(/\{\{home_dir\}\}/g, process.env.HOME || process.env.USERPROFILE || "~")
-			.replace(/\{\{custom_instructions\}\}/g, this.getCustomInstructions(context))
-			.replace(/\{\{mcp_servers_list\}\}/g, "No MCP servers currently connected")
-
-		return result
+	private substituteTemplateVars(
+		content: string,
+		context: CaretSystemPromptContext | undefined,
+		vars: CaretTemplateVars,
+	): string {
+		// custom_instructions는 만드는 비용이 있어 쓰는 섹션에서만 만든다
+		const values = content.includes("custom_instructions")
+			? { ...vars.values, custom_instructions: this.getCustomInstructions(context) }
+			: vars.values
+		return applyCaretTemplateVars(content, values)
 	}
 
 	/**

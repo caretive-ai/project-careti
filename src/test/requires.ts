@@ -125,6 +125,7 @@ Module.prototype.require = function (path: string) {
 	}
 	if (path.includes("utils/shell")) {
 		return {
+			getShell: () => "/bin/sh", // CARETI MODIFICATION: Careti 프롬프트가 셸을 getShell()로 얻는다
 			getShellPath: async () => "/bin/sh",
 			getUserShell: () => "/bin/sh",
 			getDefaultShell: () => "/bin/sh",
@@ -143,6 +144,7 @@ Module.prototype.require = function (path: string) {
 	}
 	if (path.includes("src/utils/shell")) {
 		return {
+			getShell: () => "/bin/sh", // CARETI MODIFICATION: Careti 프롬프트가 셸을 getShell()로 얻는다
 			getShellPath: async () => "/bin/sh",
 			getUserShell: () => "/bin/sh",
 			getDefaultShell: () => "/bin/sh",

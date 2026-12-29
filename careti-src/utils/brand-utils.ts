@@ -1,6 +1,7 @@
 // CARETI MODIFICATION: Careti brand utilities - centralized brand detection and configuration
 // Provides brand-specific functionality without cluttering Cline's env.ts
 
+import { CaretiLogger } from "../services/logging/careti-logger"
 import fs from "fs"
 import path from "path"
 import { CARET_MODE_SYSTEM_CONFIG, type CaretModeSystem } from "../shared/ModeSystem"
@@ -27,7 +28,7 @@ export function detectCurrentBrandName(): string {
 	try {
 		const packageJsonPath = candidates.find((candidate) => fs.existsSync(candidate))
 		if (!packageJsonPath) {
-			console.warn("Failed to detect brand from package.json: no candidate file found")
+			CaretiLogger.warn("Failed to detect brand from package.json: no candidate file found")
 			_cachedBrandName = "Careti"
 			return _cachedBrandName!
 		}
@@ -41,7 +42,7 @@ export function detectCurrentBrandName(): string {
 
 		return _cachedBrandName!
 	} catch (error) {
-		console.error("Failed to detect brand from package.json:", error)
+		CaretiLogger.error("Failed to detect brand from package.json:", error)
 		_cachedBrandName = "Careti" // CARETI MODIFICATION: safe default brand fallback
 		return _cachedBrandName!
 	}

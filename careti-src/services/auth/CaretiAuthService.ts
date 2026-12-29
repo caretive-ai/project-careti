@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { CaretEnv } from "@careti/config"
 import { IAuthProvider } from "@services/auth/providers/IAuthProvider"
 import { LogoutReason } from "@services/auth/types"
@@ -86,7 +87,7 @@ export class CaretiAuthService {
 	public static getInstance(controller?: Controller): CaretiAuthService {
 		if (!CaretiAuthService.instance) {
 			if (!controller) {
-				console.warn("Extension context was not provided to AuthService.getInstance, using default context")
+				CaretiLogger.warn("Extension context was not provided to AuthService.getInstance, using default context")
 				controller = {} as Controller
 			}
 			CaretiAuthService.instance = new CaretiAuthService(controller)
@@ -167,7 +168,7 @@ export class CaretiAuthService {
 
 			return caretAccountAuthToken ? caretAccountAuthToken : null
 		} catch (error) {
-			console.error("Error getting auth token:", error)
+			CaretiLogger.error("Error getting auth token:", error)
 			return null
 		}
 	}
@@ -248,7 +249,7 @@ export class CaretiAuthService {
 			this.destroyTokens()
 			this.sendAuthStatusUpdate()
 		} catch (error) {
-			console.error("Error signing out:", error)
+			CaretiLogger.error("Error signing out:", error)
 			throw error
 		}
 	}
@@ -265,7 +266,7 @@ export class CaretiAuthService {
 			telemetryService.captureAuthSucceeded(this._provider.name)
 			await setWelcomeViewCompleted(this._controller, { value: true })
 		} catch (error) {
-			console.error("Error signing in with custom token:", error)
+			CaretiLogger.error("Error signing in with custom token:", error)
 			telemetryService.captureAuthFailed(this._provider.name)
 			throw error
 		} finally {
@@ -298,13 +299,13 @@ export class CaretiAuthService {
 				this._authenticated = true
 				await this.sendAuthStatusUpdate()
 			} else {
-				console.warn("No user found after restoring auth token")
+				CaretiLogger.warn("No user found after restoring auth token")
 				this._authenticated = false
 				this._caretAuthInfo = null
 				telemetryService.captureAuthLoggedOut(this._provider?.name, LogoutReason.ERROR_RECOVERY)
 			}
 		} catch (error) {
-			console.error("Error restoring auth token:", error)
+			CaretiLogger.error("Error restoring auth token:", error)
 			this._authenticated = false
 			this._caretAuthInfo = null
 			telemetryService.captureAuthLoggedOut(this._provider?.name, LogoutReason.ERROR_RECOVERY)
@@ -314,10 +315,10 @@ export class CaretiAuthService {
 
 	private async retrieveAuthInfo(): Promise<CaretAuthInfo | null> {
 		if (!this._provider) {
-			console.log("Auth provider is not set")
+			CaretiLogger.debug("Auth provider is not set")
 			throw new Error("Auth provider is not set")
 		}
-		console.log("Retrieving auth info")
+		CaretiLogger.debug("Retrieving auth info")
 
 		return this._provider.retrieveClineAuthInfo(this._controller)
 	}
@@ -352,7 +353,7 @@ export class CaretiAuthService {
 		try {
 			await this.sendAuthStatusUpdate()
 		} catch (error) {
-			console.error("Error sending initial auth status:", error)
+			CaretiLogger.error("Error sending initial auth status:", error)
 			// Remove the subscription if there was an error
 			this._activeAuthStatusUpdateHandlers.delete(responseStream)
 			this._handlerToController.delete(responseStream)
@@ -379,7 +380,7 @@ export class CaretiAuthService {
 					false, // Not the last message
 				)
 			} catch (error) {
-				console.error("Error sending authStatusUpdate event:", error)
+				CaretiLogger.error("Error sending authStatusUpdate event:", error)
 				// Remove the subscription if there was an error
 				this._activeAuthStatusUpdateHandlers.delete(responseStream)
 				this._handlerToController.delete(responseStream)

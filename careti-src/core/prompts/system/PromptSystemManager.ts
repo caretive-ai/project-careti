@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { Logger } from "@/services/logging/Logger"
 import { CaretiJsonAdapter } from "./adapters/CaretiJsonAdapter"
 import { ClineLatestAdapter } from "./adapters/ClineLatestAdapter"
@@ -20,8 +21,8 @@ export class PromptSystemManager {
 		const adapterKey = context.modeSystem
 
 		// CARETI MODIFICATION: Enhanced debug logging for adapter selection
-		console.log(`[PromptSystemManager] 🔄 Adapter selection process started`)
-		console.log(`[PromptSystemManager] 📥 Input context:`, {
+		CaretiLogger.debug(`[PromptSystemManager] 🔄 Adapter selection process started`)
+		CaretiLogger.debug(`[PromptSystemManager] 📥 Input context:`, {
 			modeSystem: context.modeSystem,
 			mode: (context as any).mode,
 			providerInfo: (context as any).providerInfo?.family || "unknown",
@@ -34,12 +35,12 @@ export class PromptSystemManager {
 		if (!adapter) {
 			const availableAdapters = Array.from(this.adapters.keys())
 			Logger.error(`[PromptSystemManager] ❌ Unsupported mode system: ${adapterKey}`)
-			console.error(`[PromptSystemManager] ❌ Available adapters:`, availableAdapters)
+			CaretiLogger.error(`[PromptSystemManager] ❌ Available adapters:`, availableAdapters)
 			throw new Error(`Unsupported mode system: ${adapterKey}`)
 		}
 
 		Logger.debug(`[PromptSystemManager] ✅ Using adapter: ${adapterKey}`)
-		console.log(`[PromptSystemManager] 🎯 Selected adapter: ${adapterKey} (${adapter.constructor.name})`)
+		CaretiLogger.debug(`[PromptSystemManager] 🎯 Selected adapter: ${adapterKey} (${adapter.constructor.name})`)
 
 		// We cast the context to the specific type expected by the adapters.
 		// This is safe because our SystemManagerContext is a superset.
@@ -49,7 +50,7 @@ export class PromptSystemManager {
 			const endTime = Date.now()
 			const executionTime = endTime - startTime
 
-			console.log(`[PromptSystemManager] ⚡ Prompt generation completed: ${executionTime}ms, ${prompt.length} chars`)
+			CaretiLogger.debug(`[PromptSystemManager] ⚡ Prompt generation completed: ${executionTime}ms, ${prompt.length} chars`)
 			Logger.debug(`[PromptSystemManager] Prompt generated successfully in ${executionTime}ms`)
 
 			return prompt
@@ -58,7 +59,7 @@ export class PromptSystemManager {
 			const executionTime = endTime - startTime
 
 			Logger.error(`[PromptSystemManager] ❌ Prompt generation failed after ${executionTime}ms:`, error)
-			console.error(`[PromptSystemManager] ❌ Error in ${adapterKey} adapter:`, error)
+			CaretiLogger.error(`[PromptSystemManager] ❌ Error in ${adapterKey} adapter:`, error)
 			throw error
 		}
 	}

@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { isToolAllowedInChatbotMode } from "@careti/core/modes/chatbot-tool-policy"
 import * as vscode from "vscode"
 import { Logger } from "@/services/logging/Logger"
@@ -30,12 +31,12 @@ export class CaretiModeManager {
 	 */
 	static async initialize(): Promise<void> {
 		if (CaretiModeManager.initialized) {
-			console.log(`[CaretiModeManager] ⚠️ Already initialized with mode: ${CaretiModeManager.caretMode}`)
+			CaretiLogger.debug(`[CaretiModeManager] ⚠️ Already initialized with mode: ${CaretiModeManager.caretMode}`)
 			return
 		}
 
 		try {
-			console.log(`[CaretiModeManager] 🚀 Initializing Careti mode system...`)
+			CaretiLogger.debug(`[CaretiModeManager] 🚀 Initializing Careti mode system...`)
 
 			if (!CaretiModeManager.context) {
 				throw new Error("Extension context not set. Call setContext() first.")
@@ -44,14 +45,14 @@ export class CaretiModeManager {
 			// CARETI MODIFICATION: Use globalState instead of VS Code configuration
 			const savedMode = CaretiModeManager.context.globalState.get<"chatbot" | "agent">("careti.mode", "agent")
 
-			console.log(`[CaretiModeManager] 📖 Loaded mode from globalState: ${savedMode}`)
+			CaretiLogger.debug(`[CaretiModeManager] 📖 Loaded mode from globalState: ${savedMode}`)
 			CaretiModeManager.caretMode = savedMode
 			CaretiModeManager.initialized = true
 
-			console.log(`[CaretiModeManager] ✅ Initialized with mode: ${CaretiModeManager.caretMode}`)
+			CaretiLogger.debug(`[CaretiModeManager] ✅ Initialized with mode: ${CaretiModeManager.caretMode}`)
 			Logger.debug(`[CaretiModeManager] Initialized with mode: ${CaretiModeManager.caretMode}`)
 		} catch (error) {
-			console.error(`[CaretiModeManager] ❌ Failed to initialize:`, error)
+			CaretiLogger.error(`[CaretiModeManager] ❌ Failed to initialize:`, error)
 			Logger.error(`[CaretiModeManager] Failed to initialize: ${error}`)
 			CaretiModeManager.caretMode = "agent" // Safe fallback
 			CaretiModeManager.initialized = true
@@ -63,7 +64,7 @@ export class CaretiModeManager {
 	 */
 	static getCurrentCaretMode(): "chatbot" | "agent" {
 		if (!CaretiModeManager.initialized) {
-			console.warn(`[CaretiModeManager] ⚠️ Not initialized, returning default 'agent' mode`)
+			CaretiLogger.warn(`[CaretiModeManager] ⚠️ Not initialized, returning default 'agent' mode`)
 			Logger.warn("[CaretiModeManager] Not initialized, returning default 'agent' mode")
 			return "agent"
 		}
@@ -76,7 +77,7 @@ export class CaretiModeManager {
 	static async setCaretMode(mode: "chatbot" | "agent"): Promise<void> {
 		try {
 			const previousMode = CaretiModeManager.caretMode
-			console.log(`[CaretiModeManager] 🔄 Mode change request: ${previousMode} → ${mode}`)
+			CaretiLogger.debug(`[CaretiModeManager] 🔄 Mode change request: ${previousMode} → ${mode}`)
 			CaretiModeManager.caretMode = mode
 
 			if (!CaretiModeManager.context) {
@@ -86,11 +87,11 @@ export class CaretiModeManager {
 			// CARETI MODIFICATION: Persist to globalState instead of VS Code configuration
 			await CaretiModeManager.context.globalState.update("careti.mode", mode)
 
-			console.log(`[CaretiModeManager] ✅ Mode change completed: ${previousMode} → ${mode}`)
-			console.log(`[CaretiModeManager] 🔧 GlobalState updated successfully`)
+			CaretiLogger.debug(`[CaretiModeManager] ✅ Mode change completed: ${previousMode} → ${mode}`)
+			CaretiLogger.debug(`[CaretiModeManager] 🔧 GlobalState updated successfully`)
 			Logger.info(`[CaretiModeManager] Mode changed: ${previousMode} → ${mode}`)
 		} catch (error) {
-			console.error(`[CaretiModeManager] ❌ Failed to set mode to ${mode}:`, error)
+			CaretiLogger.error(`[CaretiModeManager] ❌ Failed to set mode to ${mode}:`, error)
 			Logger.error(`[CaretiModeManager] Failed to set mode to ${mode}: ${error}`)
 			throw error
 		}

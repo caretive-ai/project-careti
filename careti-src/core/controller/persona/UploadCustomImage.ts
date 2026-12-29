@@ -1,5 +1,6 @@
 // CARETI MODIFICATION: Handler for uploading custom persona images
 
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { PersonaStorage } from "@careti/services/persona/persona-storage"
 import type { Controller } from "@core/controller"
 import { UploadCustomImageRequest } from "@shared/proto/careti/persona"
@@ -58,11 +59,11 @@ export async function UploadCustomImage(controller: Controller, request: UploadC
 			thinkingAvatar: thinkingAvatarBuffer,
 		})
 
-		console.log(`[PersonaService] Uploaded custom ${request.imageType} image and saved to file system`)
+		CaretiLogger.debug(`[PersonaService] Uploaded custom ${request.imageType} image and saved to file system`)
 
 		return Empty.create({})
 	} catch (error) {
-		console.error(`Failed to upload custom image: ${error}`)
+		CaretiLogger.error(`Failed to upload custom image: ${error}`)
 		throw error
 	}
 }

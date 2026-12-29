@@ -1,5 +1,6 @@
 // CARETI MODIFICATION: Handler for getting the current persona profile
 
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { bufferToDataUrl, PersonaStorage } from "@careti/services/persona/persona-storage"
 import type { Controller } from "@core/controller"
 import { PersonaProfile } from "@shared/proto/careti/persona"
@@ -34,7 +35,9 @@ export async function GetPersonaProfile(controller: Controller, _request: EmptyR
 		}
 
 		// Convert image buffers to base64 data URLs if available
-		const avatarUri = images?.avatar ? bufferToDataUrl(images.avatar) : legacyPersonaData.avatar_uri || defaultPersona.avatarUri
+		const avatarUri = images?.avatar
+			? bufferToDataUrl(images.avatar)
+			: legacyPersonaData.avatar_uri || defaultPersona.avatarUri
 		const thinkingAvatarUri = images?.thinkingAvatar
 			? bufferToDataUrl(images.thinkingAvatar)
 			: legacyPersonaData.thinking_avatar_uri || defaultPersona.thinkingAvatarUri
@@ -53,7 +56,7 @@ export async function GetPersonaProfile(controller: Controller, _request: EmptyR
 			thinkingAvatarUri,
 		})
 	} catch (error) {
-		console.error(`Failed to get persona profile: ${error}`)
+		CaretiLogger.error(`Failed to get persona profile: ${error}`)
 		// Return default persona on error
 		return PersonaProfile.create({
 			name: "Careti",

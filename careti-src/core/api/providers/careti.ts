@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { CaretEnv } from "@careti/config"
 import { CaretiAuthService } from "@careti/services/auth/CaretiAuthService"
 import { ApiHandler, CommonApiHandlerOptions } from "@core/api"
@@ -121,7 +122,7 @@ export class CaretHandler implements ApiHandler {
 				// openrouter returns an error object instead of the openai sdk throwing an error
 				if ("error" in chunk) {
 					const error = chunk.error as OpenRouterErrorResponse["error"]
-					console.error(`Careti API Error: ${error?.code} - ${error?.message}`)
+					CaretiLogger.error(`Careti API Error: ${error?.code} - ${error?.message}`)
 					// Include metadata in the error message if available
 					const metadataStr = error.metadata ? `\nMetadata: ${JSON.stringify(error.metadata, null, 2)}` : ""
 					throw new Error(`Careti API Error ${error.code}: ${error.message}${metadataStr}`)
@@ -138,7 +139,7 @@ export class CaretHandler implements ApiHandler {
 					const choiceWithError = choice as any
 					if (choiceWithError.error) {
 						const error = choiceWithError.error
-						console.error(`Careti Mid-Stream Error: ${error.code || error.type || "Unknown"} - ${error.message}`)
+						CaretiLogger.error(`Careti Mid-Stream Error: ${error.code || error.type || "Unknown"} - ${error.message}`)
 						throw new Error(`Careti Mid-Stream Error: ${error.code || error.type || "Unknown"} - ${error.message}`)
 					} else {
 						throw new Error(
@@ -204,7 +205,7 @@ export class CaretHandler implements ApiHandler {
 				}
 			}
 		} catch (error) {
-			console.error("Careti API Error:", error)
+			CaretiLogger.error("Careti API Error:", error)
 			throw error
 		}
 	}

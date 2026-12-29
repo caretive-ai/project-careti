@@ -104,7 +104,7 @@ Desktop 자동 테스트는 미구현. 수동 검증:
 - 웹뷰 테스트: `webview-ui/src/**/__tests__/`
 
 ## 현재 테스트 상태 (2026-12-30)
-- Unit (mocha): 1066 passing, 177 pending (Windows 로컬 기준)
+- Unit (mocha): 1071 passing, 177 pending (Windows 로컬 기준)
 - Careti (vitest): 75 passing, 10 skipped (제품 변경을 따라오지 못한 테스트 7건은 `STALE` 주석과 함께 skip)
 - Webview: 164 passing
 - E2E: 12건 (Windows 로컬 통과)
@@ -149,6 +149,7 @@ cd cli && go test ./e2e/... -v -run TestInteractive  # 특정 테스트만
 - **사전지식 의존 금지**: 작업 전 위의 필수 파일들을 먼저 읽습니다.
 - TDD: Integration 테스트 우선 → 최소 구현 → 리팩터.
 - 브랜드/경로/표기 계산은 `careti-src/utils/brand-utils.ts`를 사용합니다.
+- `careti-src/`의 로그는 `CaretiLogger`(`careti-src/services/logging/careti-logger.ts`)로 남깁니다. `console.*`를 직접 쓰면 유닛 테스트가 실패합니다. 토큰이나 인증 URL의 쿼리 같은 값은 넘기지 않습니다.
 
 # Work Logs (작업 로그)
 

@@ -1,3 +1,5 @@
+import { CaretiLogger } from "./services/logging/careti-logger"
+
 export enum Environment {
 	production = "production",
 	staging = "staging",
@@ -44,7 +46,7 @@ class CaretEndpoint {
 				this.environment = Environment.production
 				break
 		}
-		console.info("Careti environment updated: ", this.environment)
+		CaretiLogger.info("Careti environment updated: ", this.environment)
 	}
 
 	public getEnvironment(): EnvironmentConfig {

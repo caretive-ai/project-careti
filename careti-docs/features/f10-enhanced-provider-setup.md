@@ -545,6 +545,24 @@ if (block.type === "image") {
 - 이미지 전송 미지원 (CLI stdin JSON 방식 제한)
 - Linux에서 클립보드 이미지 붙여넣기 버그 존재 (xclip/wl-clipboard 필요)
 
+## 🤖 **Claude 모델 세대별 요청 규칙 (Anthropic 프로바이더)**
+
+Claude는 세대마다 Messages API가 받는 파라미터가 다르고, 맞지 않는 값을 보내면 400으로 거부합니다. 규칙은 `careti-src/core/api/providers/claude-request-rules.ts`에 있고, `src/core/api/providers/anthropic.ts`는 그 결과를 요청에 넣기만 합니다. 모델 ID는 목록이 아니라 세대 번호로 판별합니다(`src/shared/claude-generation.ts`).
+
+| 세대 | thinking | temperature | 도구 사용 강제 |
+| --- | --- | --- | --- |
+| 5.x (Opus·Sonnet·Haiku·Fable) | 항상 `adaptive`. 끌 수 없음 | 보내지 않음 | 하지 않음 |
+| 4.7, 4.8 | 켰을 때만 `adaptive` | 보내지 않음 | thinking을 껐을 때만 |
+| 4.6 | 켰을 때만 `adaptive` | thinking을 껐을 때만 0 | thinking을 껐을 때만 |
+| 4.5 이전, 3.7 | 켰을 때만 `enabled` + `budget_tokens` | thinking을 껐을 때만 0 | thinking을 껐을 때만 |
+
+- **effort**: 4.6 이후 세대는 thinking 예산 슬라이더의 위치를 셋으로 나눠 `low`·`medium`·`high`로 보냅니다(`output_config.effort`). 5.x에서 슬라이더를 0으로 두면 effort를 보내지 않아 모델 기본값을 씁니다. 2026-12-30 이전에는 "8,192 이하면 low"였는데 슬라이더 최댓값이 6,000이라 항상 `low`였습니다.
+- **생각 내용 표시**: 4.7 이후는 기본이 빈 문자열이라 `display: "summarized"`를 명시합니다.
+- **응답 거절**: `stop_reason`이 `refusal`이면 빈 응답 대신 그 사실을 알리는 문구를 보입니다. 서버 측 대체 모델 지정(`fallbacks`)은 쓰지 않습니다.
+- **설정 화면**: thinking 슬라이더는 고정 목록이 아니라 세대로 판별해 보입니다. 예전 목록에는 4.5 이후 모델이 없어 슬라이더가 뜨지 않았습니다.
+- **모델 목록**: `claude-sonnet-5-6`(기본), `claude-opus-5-6`, `claude-fable-5-2`를 추가했습니다. `claude-haiku-5-5`는 10만 토큰을 넘는 프롬프트의 요금이 다르지만 목록에는 기본 구간만 있어, 긴 프롬프트의 비용 표시는 실제보다 낮게 나옵니다.
+- Bedrock·Vertex 등 다른 경로의 Claude 요청은 이 규칙을 쓰지 않습니다.
+
 ## 🌐 **다국어 지원**
 
 ### **표준 번역 키 구조**

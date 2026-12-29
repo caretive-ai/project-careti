@@ -56,7 +56,7 @@ npm run tauri build    # 프로덕션 빌드
 - 웹뷰 테스트: `webview-ui/src/**/__tests__/`
 
 ## 현재 테스트 상태 (2026-12-30)
-- Unit (mocha): 1031 passing, 177 pending (Windows 로컬 기준)
+- Unit (mocha): 1054 passing, 177 pending (Windows 로컬 기준)
 - Careti (vitest): 75 passing, 10 skipped (제품 변경을 따라오지 못한 테스트 7건은 `STALE` 주석과 함께 skip)
 - Webview: 164 passing
 - E2E: 12건 (Windows 로컬 통과)

@@ -48,7 +48,7 @@
   <img src="https://raw.githubusercontent.com/caretive-ai/project-careti/main/assets/template_characters/careti_illust.webp" alt="Careti" width="360"/>
 
   <h1>🎯 Careti</h1>
-  <p><strong>Utilisez vos paramètres Cline tels quels, avec plus de fonctionnalités, 312 modèles, crédits mensuels gratuits</strong></p>
+  <p><strong>Utilisez vos paramètres Cline tels quels, avec plus de fonctionnalités, 315 modèles, crédits mensuels gratuits</strong></p>
 
 > [v0.4.8 Mise à jour] **Système de file de messages / Annulation instantanée ESC / Mode Agent CLI / Correction du chargement infini**
 
@@ -89,7 +89,7 @@
 **Les utilisateurs Cline peuvent commencer immédiatement.**
 
 - Utilisez vos paramètres/comptes Cline existants tels quels
-- 31 fournisseurs, 312 modèles supportés
+- 31 fournisseurs, 315 modèles supportés
 - Crédits gratuits du compte Careti
 - Passez en mode Cline à tout moment
 

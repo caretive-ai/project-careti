@@ -192,7 +192,7 @@ cd cli && go test ./e2e/... -v -run TestInteractive  # 특정 테스트만
 src/                        # Cline 원본 소스 (보호)
 careti-src/                 # Careti 전용 확장 소스
 cli/                        # Go 기반 CLI (Cline 원본)
-cli-careti/                 # Careti CLI (Node.js)
+cli-careti/                 # Careti CLI의 npm 배포 패키지 (Go 바이너리 + cline-core 번들)
 standalone/                 # CLI용 VS Code 스텁 런타임
 desktop/                    # Tauri 데스크톱 앱 (독립)
 ├── src/                   # 프론트엔드 (아바타 UI 등)

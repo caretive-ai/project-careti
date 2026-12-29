@@ -32,14 +32,14 @@ steps:
       - name: Architecture & Design
         keywords: [architecture, design, structure, system, scaling, fork, Cline modification]
         root:
-          - .agents/context/careti-architecture-guide.md  # Quick reference
+          - .agents/context/caret-architecture-guide.md  # Quick reference
           - .agents/context/architecture-guide.yaml      # Ultra-quick
         korean: careti-docs/development/careti-architecture-and-implementation-guide.md
 
       - name: Caret Development Workflow
         keywords: [caret development, development workflow, TDD, document-driven]
-        root: .agents/context/careti-development.md       # Quick reference (68 lines)
-        workflow: .agents/workflows/careti-development.md # Detailed (129 lines)
+        root: .agents/context/caret-development.md       # Quick reference (68 lines)
+        workflow: .agents/workflows/caret-development.md # Detailed (129 lines)
 
       - name: Cline Original Modification
         keywords: [Cline modification, source change, src/ directory, L1 L2 L3, proto]

@@ -22,7 +22,7 @@
 			"src": "Cline 원본 소스 (보호)",
 			"careti-src": "Careti 전용 확장 소스",
 			"cli": "Go 기반 CLI (Cline 원본)",
-			"cli-careti": "Careti CLI (Node.js)",
+			"cli-careti": "Careti CLI의 npm 배포 패키지 (@caretive/careti-cli): cli/의 Go 바이너리 + cline-core 번들 + 설치 스크립트",
 			"standalone": "CLI용 VS Code 스텁 런타임",
 			"desktop": "Tauri 데스크톱 앱 (독립, L1_independent)"
 		},
@@ -119,7 +119,7 @@
 				"oneshot": "-o (full autonomous)"
 			}
 		},
-		"binary_location": "cli/bin/caret, cli/bin/careti-host",
+		"binary_location": "cli/bin/careti, cli/bin/careti-host",
 		"symlinks": "./caret, ./careti-host (project root)",
 		"cli_mode_features": {
 			"agents_init_skip": "isCliSubagent 플래그로 AGENTS 초기화 안내 스킵",
@@ -151,7 +151,7 @@
 		"index": {
 			"ai_feature": ".agents/workflows/ai-feature.md (New AI features)",
 			"ai_work_protocol": ".agents/workflows/ai-work-protocol.md (General AI protocol)",
-			"caret_development": ".agents/workflows/careti-development.md (Caret core dev)",
+			"caret_development": ".agents/workflows/caret-development.md (Caret core dev)",
 			"cline_modification": ".agents/workflows/cline-modification.md (Modifying Cline files)",
 			"critical_verification": ".agents/workflows/critical-verification.md (Pre-merge checks)",
 			"document_organization": ".agents/workflows/document-organization.md (Doc structure)",

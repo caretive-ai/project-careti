@@ -4,3 +4,4 @@ dist-standalone/
 extension/
 cline-core.js
 caretive-careti-cli-*.tgz
+.npmrc

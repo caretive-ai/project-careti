@@ -59,6 +59,15 @@ mkdir -p "${PKG_DIR}/dist-standalone"
 rsync -a --delete "${CORE_DIST}/" "${PKG_DIR}/dist-standalone/"
 # CARETI MODIFICATION: avoid nested .npmignore stripping packaged ripgrep binaries
 rm -f "${PKG_DIR}/dist-standalone/.npmignore"
+# CARETI MODIFICATION: 배포하는 모든 플랫폼의 ripgrep이 들어 있는지 확인한다.
+# 빠진 채로 배포하면 설치한 쪽에서 파일 검색이 동작하지 않고, postinstall은 경고만 낸다
+for RG_BINARY in darwin-x64/rg darwin-arm64/rg linux-x64/rg linux-arm64/rg win-x64/rg.exe; do
+  if [[ ! -s "${PKG_DIR}/dist-standalone/ripgrep-binaries/${RG_BINARY}" ]]; then
+    echo "[careti-cli] ERROR: ripgrep binary missing: dist-standalone/ripgrep-binaries/${RG_BINARY}"
+    echo "[careti-cli] Run 'npm run download-ripgrep' in the repo root, then build again."
+    exit 1
+  fi
+done
 # also place top-level copy for core lookup fallback
 cp "${CORE_DIST}/cline-core.js" "${PKG_DIR}/cline-core.js"
 # CARETI MODIFICATION: bundle extension directory expected by core
@@ -94,7 +103,9 @@ fi
 
 # ldflags (reusing cline globals)
 CORE_VERSION=$(node -p "require('${ROOT_DIR}/package.json').version")
-CLI_VERSION=$(node -p "require('${ROOT_DIR}/cli/package.json').version")
+# CARETI MODIFICATION: CLI 버전은 배포하는 패키지(cli-careti)의 버전이다. 업데이터가 이 값을 npm의 최신 버전과 비교한다.
+# 예전에는 cli/package.json(Cline CLI의 버전)을 넣어, 표시되는 버전과 업데이트 판단이 배포 버전과 달랐다
+CLI_VERSION=$(node -p "require('${PKG_DIR}/package.json').version")
 COMMIT=$(git -C "${ROOT_DIR}" rev-parse --short HEAD 2>/dev/null || echo "unknown")
 DATE=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 BUILT_BY="${USER:-unknown}"

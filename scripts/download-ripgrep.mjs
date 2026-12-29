@@ -43,6 +43,14 @@ const PLATFORMS = [
 		binaryPath: "rg",
 		isZip: false,
 	},
+	// CARETI MODIFICATION: Careti CLI는 linux/arm64 바이너리도 배포한다 (cli-careti/scripts/build-local.sh)
+	{
+		name: "linux-arm64",
+		archiveName: `ripgrep-${RIPGREP_VERSION}-aarch64-unknown-linux-gnu.tar.gz`,
+		url: `https://github.com/BurntSushi/ripgrep/releases/download/${RIPGREP_VERSION}/ripgrep-${RIPGREP_VERSION}-aarch64-unknown-linux-gnu.tar.gz`,
+		binaryPath: "rg",
+		isZip: false,
+	},
 	{
 		name: "win-x64",
 		archiveName: `ripgrep-${RIPGREP_VERSION}-x86_64-pc-windows-msvc.zip`,

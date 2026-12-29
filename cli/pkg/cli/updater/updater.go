@@ -22,6 +22,23 @@ type cacheData struct {
 	LatestVersion string    `json:"latest_version"`
 }
 
+// CARETI MODIFICATION: 조회·설치 대상은 cline이 아니라 Careti CLI 패키지다 (common.NpmPackageName).
+// 테스트에서 레지스트리 주소를 바꿀 수 있게 변수로 둔다.
+var npmRegistryBaseURL = "https://registry.npmjs.org"
+
+// updatePackageSpec returns the npm package spec to install for a channel.
+func updatePackageSpec(channel string) string {
+	if channel == "nightly" {
+		return common.NpmPackageName + "@nightly"
+	}
+	return common.NpmPackageName
+}
+
+// updateCommandArgs returns the npm arguments that install the update.
+func updateCommandArgs(channel string) []string {
+	return []string{"install", "-g", updatePackageSpec(channel)}
+}
+
 type npmRegistryResponse struct {
 	DistTags struct {
 		Latest  string `json:"latest"`
@@ -193,8 +210,7 @@ func checkAndUpdateInternal(bypassCache bool) error {
 
 	// Attempt update
 	if verbose {
-		output.Printf("[updater] Running: npm install -g cline%s\n",
-			map[bool]string{true: "@" + channel, false: ""}[channel == "nightly"])
+		output.Printf("[updater] Running: npm %s\n", strings.Join(updateCommandArgs(channel), " ")) // CARETI MODIFICATION
 	}
 
 	if err := attemptUpdate(channel); err != nil {
@@ -223,7 +239,8 @@ func fetchLatestVersion() (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, "GET", "https://registry.npmjs.org/cline", nil)
+	// CARETI MODIFICATION: Careti CLI 패키지를 조회한다
+	req, err := http.NewRequestWithContext(ctx, "GET", npmRegistryBaseURL+"/"+common.NpmPackageName, nil)
 	if err != nil {
 		return "", err
 	}
@@ -250,12 +267,8 @@ func fetchLatestVersion() (string, error) {
 }
 
 func attemptUpdate(channel string) error {
-	packageName := "cline"
-	if channel == "nightly" {
-		packageName = "cline@nightly"
-	}
-
-	cmd := exec.Command("npm", "install", "-g", packageName)
+	// CARETI MODIFICATION: Careti CLI 패키지만 설치한다
+	cmd := exec.Command("npm", updateCommandArgs(channel)...)
 	cmd.Stdout = nil
 	cmd.Stderr = nil
 
@@ -362,10 +375,7 @@ func showSuccessMessage(version string) {
 }
 
 func showFailureMessage(channel string) {
-	packageName := "cline"
-	if channel == "nightly" {
-		packageName = "cline@nightly"
-	}
+	packageName := updatePackageSpec(channel) // CARETI MODIFICATION
 
 	output.Printf("\n%s Auto-update failed %s Try: %s\n\n",
 		errorStyle.Render("✗"),

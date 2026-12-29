@@ -269,19 +269,27 @@ npm run compile-cli-all-platforms
 
 ### npm 배포 절차
 ```bash
-# 1. 버전 업데이트 (둘 다 동일하게)
-# - cli/package.json
-# - cli-careti/package.json
+# 1. 버전 업데이트
+# - cli-careti/package.json  (배포 버전. `careti version`과 자동 업데이트 판단이 이 값을 쓴다)
 
-# 2. standalone 번들 생성
+# 2. standalone 번들과 ripgrep 준비
 npm run compile-standalone-npm
+npm run download-ripgrep         # 5개 플랫폼(darwin-x64/arm64, linux-x64/arm64, win-x64)
 
 # 3. npm 배포
-bash cli-careti/scripts/publish-careti-cli.sh
+bash cli-careti/scripts/publish-caret-cli.sh
 
 # 4. 확인
 npm view @caretive/careti-cli version
 ```
+
+배포에서 지키는 것 (2026-12-30 수정):
+
+- **자동 업데이트 대상**: CLI는 npm의 `@caretive/careti-cli`만 조회하고 설치한다. 패키지명은 `cli/pkg/common/branding.go`의 `NpmPackageName`에 있다. 예전에는 `cline`으로 고정돼 있어, Careti CLI가 백그라운드에서 `npm install -g cline`을 실행했다.
+- **버전**: 빌드 스크립트(`cli-careti/scripts/build-local.sh`)가 `cli-careti/package.json`의 버전을 바이너리에 넣는다. 예전에는 `cli/package.json`(Cline CLI의 버전)을 넣었다.
+- **ripgrep**: 빌드 스크립트는 5개 플랫폼의 ripgrep이 모두 있어야 진행한다. 빠진 채로 배포하면 설치한 쪽에서 파일 검색이 동작하지 않는다.
+- **토큰**: 배포 스크립트가 만드는 `cli-careti/.npmrc`는 끝나면 지워지고, git이 무시한다.
+- **gRPC 추적 로그**: `--verbose`일 때만 켠다. 예전에는 항상 켜져 로그 파일이 요청마다 크게 늘었다.
 
 ### 배포 후 확인
 ```bash

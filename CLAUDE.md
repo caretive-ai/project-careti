@@ -14,6 +14,7 @@
 - 컴파일: `npm run compile`
 - CLI 컴파일: `npm run compile-cli` (Go 바이너리 빌드)
 - 패키지: `npm run package`
+- 배포본 리허설: `npm run test:e2e:build`로 `dist/e2e.vsix`를 만들고, 압축을 푼 뒤 `E2E_EXTENSION_PATH=<푼 폴더>/extension npx playwright test`로 E2E를 돌린다. `.vscodeignore`를 고쳤을 때 배포본에 필요한 파일이 빠지지 않았는지 확인하는 방법이다. vsce에서는 `!` 포함 패턴이 제외 패턴보다 항상 우선하므로 포함 패턴을 좁게 쓴다.
 
 ## Desktop (Tauri)
 

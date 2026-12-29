@@ -4,6 +4,8 @@ import { memo } from "react"
 import { getBrandIgnoreFileName, getBrandInfo } from "@/careti/utils/brand-utils"
 import { t } from "@/careti/utils/i18n"
 import CreditLimitError from "@/components/chat/CreditLimitError"
+// CARETI MODIFICATION: Careti 로그인 여부로 인증 오류 안내를 고른다
+import { useCaretiAuth } from "@/context/CaretiAuthContext"
 import { handleSignIn, useClineAuth } from "@/context/ClineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ClineError, ClineErrorType } from "../../../../src/services/error/ClineError"
@@ -45,6 +47,7 @@ interface ErrorRowProps {
 
 const ErrorRow = memo(({ message, errorType, apiRequestFailedMessage, apiReqStreamingFailedMessage }: ErrorRowProps) => {
 	const { clineUser } = useClineAuth()
+	const { caretUser } = useCaretiAuth() // CARETI MODIFICATION
 	const { apiConfiguration, mode } = useExtensionState()
 	const { selectedProvider } = normalizeApiConfiguration(apiConfiguration, mode as any)
 
@@ -164,7 +167,9 @@ const ErrorRow = memo(({ message, errorType, apiRequestFailedMessage, apiReqStre
 									<br />
 									{/* Provider-specific CTA */}
 									{/* Provider-specific CTA fallback */}
-									{selectedProvider === "careti" || (clineUser && selectedProvider === "cline") ? (
+									{/* CARETI MODIFICATION: Careti도 로그인 상태일 때만 재시도를 안내한다. 로그아웃 상태면 로그인 버튼을 보인다 */}
+									{(caretUser && selectedProvider === "careti") ||
+									(clineUser && selectedProvider === "cline") ? (
 										<span className="mb-4 text-[var(--vscode-descriptionForeground)]">
 											{t("errorRow.clickRetryBelow", "chat")}
 										</span>

@@ -52,6 +52,13 @@ Careti account + provider stack that branches at the entry points while keeping 
   ```
 - **Account data**: Webview gRPC → `CaretAccountServiceClient.*` → `CaretAccountService` → REST `${apiBaseUrl}/v1/profile/*` (balance/usage/profile).
 - **Auth state**: `CaretAuthContext` subscribes to Careti auth stream; `CaretAuthService` refreshes tokens and exposes `getAuthToken()` for provider + image calls.
+- **Token refresh** (`CaretiAuthProvider`): the access token is refreshed through `/v1/auth/refresh` starting 5 minutes before it expires.
+  - On a **temporary failure** (network error, 5xx, 429, ...) the session is kept. The current token keeps being used and the next lookup retries the refresh. Starting the extension offline no longer logs the user out.
+  - When the **server rejects the token** (400, 401, 403) the session is discarded and the stored tokens are removed, so the user signs in again. 400 is included because the server uses it for expired or invalid codes.
+  - **Concurrent lookups** send one refresh request. Refreshes for the same refresh token are shared, and a successful result is reused for 30 seconds, so later callers are not rejected even if the server makes refresh tokens single-use.
+  - Before 2026-12-30 any refresh failure logged the user out, and each concurrent lookup sent its own refresh request.
+- **Login callback**: a provider value of `careti` or the legacy name `caret` is handled as a Careti account, and the API provider is then set to `careti` by the same rule (`callback-provider.ts`). The address that returns to the IDE (`getIdeRedirectUri`) uses this extension's ID.
+- **Auth error hint** (`ErrorRow`): on an auth error with the Careti provider, a login button is shown when logged out and a retry hint when logged in.
 - **Provider selection**: Settings `CaretiProvider` + `CaretModelPicker` write `caretModelId`/`caretModelInfo` into `ExtensionStateContext` (plan/act mode fields).
 - **Provider execution**: `src/core/api/index.ts` dispatches `"careti"` to `CaretHandler` (OpenAI SDK over `${apiBaseUrl}/v1` with Careti auth token and extra headers). Reasoning passthrough respects `shouldSkipReasoningForModel`.
 - **Image outputs**: `generate_image` writes files under `<workspace>/.agents/generated-assets/`:

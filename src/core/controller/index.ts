@@ -2,6 +2,8 @@ import type { Anthropic } from "@anthropic-ai/sdk"
 import { CaretiAccountService } from "@careti/services/account/CaretiAccountService"
 import { SessionManager } from "@careti/utils/session-manager"
 import { CaretiAuthService } from "@careti/services/auth/CaretiAuthService"
+import { isCaretiCallbackProvider } from "@careti/services/auth/callback-provider"
+import { getCurrentBrandDisplayName } from "@careti/utils/brand-utils"
 import { getCurrentFeatureConfig } from "@careti/shared/FeatureConfig"
 import { buildApiHandler } from "@core/api"
 import { tryAcquireTaskLockWithRetry } from "@core/task/TaskLockUtils"
@@ -583,14 +585,17 @@ export class Controller {
 		try {
 			// CARETI MODIFICATION: Accept both "careti" and "caret" for Careti auth routing
 			// Server may return "caret" instead of "careti" in callback
-			if (provider === "careti" || provider === "caret") {
-				await this.caretAuthService.handleAuthCallback(customToken, provider)
+			if (isCaretiCallbackProvider(provider)) {
+				await this.caretAuthService.handleAuthCallback(customToken, provider as string)
 			} else {
 				await this.authService.handleAuthCallback(customToken, provider ? provider : "google")
 			}
 			const featureConfig = getCurrentFeatureConfig()
 			const defaultProvider: ApiProvider = (featureConfig.defaultProvider as ApiProvider) ?? ("openrouter" as ApiProvider)
-			const clineProvider: ApiProvider = provider === "careti" ? ("careti" as ApiProvider) : ("cline" as ApiProvider)
+			// CARETI MODIFICATION: 로그인 처리와 같은 기준을 쓴다. "caret"으로 온 Careti 로그인이 cline 프로바이더로 가던 문제 수정
+			const clineProvider: ApiProvider = isCaretiCallbackProvider(provider)
+				? ("careti" as ApiProvider)
+				: ("cline" as ApiProvider)
 
 			// Get current settings to determine how to update providers
 			const planActSeparateModelsSetting = this.stateManager.getGlobalSettingsKey("planActSeparateModelsSetting")
@@ -628,7 +633,7 @@ export class Controller {
 			console.error("Failed to handle auth callback:", error)
 			HostProvider.window.showMessage({
 				type: ShowMessageType.ERROR,
-				message: "Failed to log in to Cline",
+				message: `Failed to log in to ${getCurrentBrandDisplayName()}`, // CARETI MODIFICATION: 브랜드 이름
 			})
 			// Even on login failure, we preserve any existing tokens
 			// Only clear tokens on explicit logout

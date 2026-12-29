@@ -49,6 +49,13 @@ Careti 계정 + 프로바이더 스택은 Cline 코드를 그대로 보존하고
   ```
 - **계정 데이터**: Webview gRPC → `CaretAccountServiceClient.*` → `CaretAccountService` → REST `${apiBaseUrl}/v1/profile/*`.
 - **인증 상태**: `CaretAuthContext`가 Careti auth 스트림을 구독, `CaretAuthService.getAuthToken()`으로 토큰 제공.
+- **토큰 갱신**(`CaretiAuthProvider`): 액세스 토큰 만료 5분 전부터 `/v1/auth/refresh`로 갱신한다.
+  - **일시적 실패**(네트워크 오류, 5xx, 429 등)에는 세션을 유지한다. 기존 토큰을 그대로 쓰고 다음 조회에서 다시 갱신을 시도한다. 확장을 켤 때 오프라인이어도 로그인 상태가 유지된다.
+  - **서버가 토큰을 거부**(400, 401, 403)하면 세션을 폐기하고 저장된 토큰을 지운다. 사용자는 다시 로그인한다. 400은 서버가 만료·무효 코드에 쓰는 값이라 포함했다.
+  - **동시 조회**는 갱신 요청을 한 번만 보낸다. 같은 리프레시 토큰에 대한 갱신을 하나로 묶고, 성공한 결과를 30초 동안 재사용한다. 서버가 리프레시 토큰을 한 번만 쓰게 하더라도 뒤따른 호출이 거부당하지 않는다.
+  - 2026-12-30 이전에는 갱신이 실패하면 원인과 무관하게 로그아웃 상태가 됐고, 동시에 조회한 만큼 갱신 요청이 나갔다.
+- **로그인 콜백**: provider 값이 `careti` 또는 예전 이름 `caret`이면 Careti 계정으로 처리하고, 그 뒤 API 프로바이더도 같은 기준(`callback-provider.ts`)으로 `careti`로 둔다. IDE로 돌아오는 주소(`getIdeRedirectUri`)는 이 확장의 ID를 쓴다.
+- **인증 오류 안내**(`ErrorRow`): Careti 프로바이더에서 인증 오류가 나면, 로그아웃 상태일 때는 로그인 버튼을, 로그인 상태일 때는 재시도 안내를 보인다.
 - **Provider 실행**: `CaretHandler`가 `${apiBaseUrl}/v1` OpenAI 호환 API 호출 + `X-AnyLLM-Key` 헤더 적용.
 - **이미지 결과 저장**: `generate_image`가 `<workspace>/.agents/generated-assets/`에 저장.
   - `.agents/generated-assets/<request_id>.<ext>` (이미지)

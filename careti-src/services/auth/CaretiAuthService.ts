@@ -145,15 +145,24 @@ export class CaretiAuthService {
 			if (await provider.shouldRefreshIdToken(caretAccountAuthToken, this._caretAuthInfo.expiresAt)) {
 				const updatedAuthInfo = await provider.retrieveClineAuthInfo(this._controller)
 				if (updatedAuthInfo) {
+					// 갱신에 성공했거나, 일시적 실패라서 기존 세션을 그대로 돌려받았다
+					const tokenChanged = updatedAuthInfo.idToken !== caretAccountAuthToken
 					this._caretAuthInfo = updatedAuthInfo
 					this._authenticated = true
 					caretAccountAuthToken = updatedAuthInfo.idToken
-				} else if (this.shouldClearAuthInfo(provider)) {
-					this._caretAuthInfo = null
-					this._authenticated = false
-					telemetryService.captureAuthLoggedOut(this._provider?.name, LogoutReason.ERROR_RECOVERY)
+					if (tokenChanged) {
+						await this.sendAuthStatusUpdate()
+					}
+				} else {
+					// 서버가 토큰을 거부했거나 저장된 세션이 없다. 동시에 조회한 다른 호출이 이미 정리했을 수도 있다.
+					caretAccountAuthToken = undefined
+					if (this.shouldClearAuthInfo(provider)) {
+						this._caretAuthInfo = null
+						this._authenticated = false
+						telemetryService.captureAuthLoggedOut(this._provider?.name, LogoutReason.ERROR_RECOVERY)
+						await this.sendAuthStatusUpdate()
+					}
 				}
-				await this.sendAuthStatusUpdate()
 			}
 
 			return caretAccountAuthToken ? caretAccountAuthToken : null

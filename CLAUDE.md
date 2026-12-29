@@ -104,9 +104,9 @@ Desktop 자동 테스트는 미구현. 수동 검증:
 - 웹뷰 테스트: `webview-ui/src/**/__tests__/`
 
 ## 현재 테스트 상태 (2026-12-30)
-- Unit (mocha): 984 passing, 177 pending (Windows 로컬 기준)
+- Unit (mocha): 1001 passing, 177 pending (Windows 로컬 기준)
 - Careti (vitest): 75 passing, 10 skipped (제품 변경을 따라오지 못한 테스트 7건은 `STALE` 주석과 함께 skip)
-- Webview: 152 passing
+- Webview: 154 passing
 - E2E: 12건 (Windows 로컬 통과)
 
 로컬에 오래된 `out/` 폴더가 있으면 mocha 테스트가 `@/`·`@careti/` 경로를 그 안의 예전 컴파일 결과물에서 먼저 읽는다(`src/test/requires.ts`). 로컬 결과가 이상하면 `out/`을 지우고 다시 돌린다.

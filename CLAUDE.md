@@ -104,9 +104,9 @@ Desktop 자동 테스트는 미구현. 수동 검증:
 - 웹뷰 테스트: `webview-ui/src/**/__tests__/`
 
 ## 현재 테스트 상태 (2026-12-30)
-- Unit (mocha): 1001 passing, 177 pending (Windows 로컬 기준)
+- Unit (mocha): 1022 passing, 177 pending (Windows 로컬 기준)
 - Careti (vitest): 75 passing, 10 skipped (제품 변경을 따라오지 못한 테스트 7건은 `STALE` 주석과 함께 skip)
-- Webview: 154 passing
+- Webview: 164 passing
 - E2E: 12건 (Windows 로컬 통과)
 
 mocha 테스트의 require 훅(`src/test/requires.ts`)은 `@/`·`@careti/` 경로를 `out/`의 컴파일 결과물에서 먼저 찾는다. CI는 유닛 테스트 전에 `out/`을 새로 빌드한다(`npm run ci:build`). 그래서 두 가지를 조심한다.

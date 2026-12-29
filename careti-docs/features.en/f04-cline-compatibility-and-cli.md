@@ -53,6 +53,13 @@ Key files to verify during merges:
 - **`cli/cmd/cline/main.go`**: CLI Plan/Act flags and brand-aware command name (`careti`/`cline`).
 - **`cli/pkg/common/branding.go`**: brand resolution (display name + command name) for Careti vs Cline CLI.
 
+### 1-1. Cline Calls Not Made in the Careti Mode System
+Dual mode stays, but the Careti mode system no longer does things that assume Cline's server or Cline's extension. The Cline mode system (dual-account path) is unchanged.
+- **Announcement banners** (`src/services/banner/BannerService.ts`): these are announcements from Cline's server and are not fetched in the Careti mode system. The decision lives in `careti-src/core/modes/mode-system.ts`.
+- **Error reporting filter** (`PostHogClientProvider.eventFilter`): upstream only sends exceptions whose stack mentions `cline` or Cline's extension path (`saoudrizwan`). Exceptions from the Careti extension path (`<publisher>.<name>`) are now included (`careti-src/services/logging/own-extension.ts`).
+- **Webview HTML** (`src/core/webview/WebviewProvider.ts`): `https://*.careti.ai` is added to the CSP `connect-src`, and the title uses the current brand name (`careti-src/core/webview/webview-html.ts`).
+- **Not decided**: the telemetry host (`https://data.cline.bot` in `posthog-config.ts`) is unchanged. It can be changed once Careti's host and keys are decided. Without keys, no telemetry is sent.
+
 ### 2. Webview (UI & Detection)
 - **`webview-ui/src/components/common/CliInstallBanner.tsx`**: shows Careti CLI or Cline CLI banner per mode.
 - **`src/utils/cli-detector.ts`**: adds `isCaretCliInstalled`; checks both Careti/Cline CLIs via `binary version`.

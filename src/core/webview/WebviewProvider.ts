@@ -1,3 +1,5 @@
+// CARETI MODIFICATION: 웹뷰 제목과 접속 허용 목록(Careti 도메인 포함)
+import { getWebviewConnectSources, getWebviewTitle } from "@careti/core/webview/webview-html"
 import path from "node:path"
 import { Controller } from "@core/controller/index"
 import axios from "axios"
@@ -110,12 +112,12 @@ export abstract class WebviewProvider {
 				<link rel="stylesheet" type="text/css" href="${stylesUrl}">
 				<link href="${codiconsUrl}" rel="stylesheet" />
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none';
-					connect-src https://*.posthog.com https://*.cline.bot; 
+					connect-src ${getWebviewConnectSources()}; 
 					font-src ${this.getCspSource()} data:; 
 					style-src ${this.getCspSource()} 'unsafe-inline'; 
 					img-src ${this.getCspSource()} https: data:; 
 					script-src 'nonce-${nonce}' 'unsafe-eval';">
-				<title>Cline</title>
+				<title>${getWebviewTitle()}</title>
 			</head>
 			<body>
 				<noscript>You need to enable JavaScript to run this app.</noscript>
@@ -216,7 +218,7 @@ export abstract class WebviewProvider {
 					<meta http-equiv="Content-Security-Policy" content="${csp.join("; ")}">
 					<link rel="stylesheet" type="text/css" href="${stylesUrl}">
 					<link href="${codiconsUrl}" rel="stylesheet" />
-					<title>Cline</title>
+					<title>${getWebviewTitle()}</title>
 				</head>
 				<body>
 					<div id="root"></div>

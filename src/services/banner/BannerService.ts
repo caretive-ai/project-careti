@@ -1,3 +1,4 @@
+import { isCaretiModeSystem } from "@careti/core/modes/mode-system"
 import type { Banner, BannerRules, BannersResponse } from "@shared/ClineBanner"
 import { isClineInternalTester } from "@shared/internal/account"
 import axios from "axios"
@@ -77,6 +78,10 @@ export class BannerService {
 	 * @returns Array of banners that match current environment
 	 */
 	public async fetchActiveBanners(forceRefresh = false): Promise<Banner[]> {
+		// CARETI MODIFICATION: 배너는 Cline 서버의 공지다. Careti 모드 시스템에서는 조회하지 않는다
+		if (isCaretiModeSystem(this._controller.stateManager.getGlobalStateKey("caretModeSystem"))) {
+			return []
+		}
 		try {
 			// Return cached banners if still valid
 			const now = Date.now()

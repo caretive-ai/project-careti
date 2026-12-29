@@ -292,7 +292,9 @@ export const e2e = test
 						"--skip-release-notes",
 						`--user-data-dir=${userDataDir}`,
 						`--install-extension=${path.join(E2ETestHelper.CODEBASE_ROOT_DIR, "dist", "e2e.vsix")}`,
-						`--extensionDevelopmentPath=${E2ETestHelper.CODEBASE_ROOT_DIR}`,
+						// CARETI MODIFICATION: E2E_EXTENSION_PATH를 주면 그 폴더의 확장으로 실행한다.
+						// 패키징한 VSIX를 풀어 놓은 폴더를 주면 배포본에 필요한 파일이 다 들어갔는지 확인할 수 있다.
+						`--extensionDevelopmentPath=${process.env.E2E_EXTENSION_PATH || E2ETestHelper.CODEBASE_ROOT_DIR}`,
 						workspacePath,
 					],
 				})

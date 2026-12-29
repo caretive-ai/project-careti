@@ -7,9 +7,13 @@
 !LICENSE
 !CHANGELOG.md
 
+# 주의: vsce에서는 "!"로 포함시킨 패턴이 제외 패턴보다 항상 우선한다(순서와 무관).
+# 포함 패턴을 넓게 잡고 뒤에서 일부를 빼는 방식은 동작하지 않으므로, 포함 패턴 자체를 좁게 쓴다.
+
 # ✅ Built extension code
-!dist/
-!dist/**
+# 소스맵(extension.js.map, 약 25MB)과 dist에 남은 로컬 산출물은 싣지 않는다
+!dist/extension.js
+!dist/*.wasm
 !webview-ui/build/
 !webview-ui/build/**
 
@@ -19,9 +23,14 @@
 !src/integrations/theme/default-themes/
 !src/integrations/theme/default-themes/**
 
-# ✅ Caret runtime sources used at runtime
-!careti-src/
-!careti-src/**
+# ✅ Careti runtime resources
+# 실행 중에 디스크에서 읽는 것은 프롬프트 섹션 JSON뿐이다(src/common.ts). 나머지 careti-src 코드는
+# dist/extension.js에 번들된다. 소스, 테스트, 테스트용 샘플, 백업 파일은 싣지 않는다
+!careti-src/core/prompts/sections/*.json
+
+# ✅ Walkthrough pages referenced by package.json (contributes.walkthroughs)
+!walkthrough/
+!walkthrough/**
 
 # ❌ Exclude merge/development directories
 careti-main/**

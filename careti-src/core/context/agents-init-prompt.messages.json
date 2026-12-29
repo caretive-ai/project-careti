@@ -1,0 +1,37 @@
+{
+	"en": {
+		"question": "This workspace has no AGENTS standard structure. Initialize it and fill in the project context?",
+		"initialize": "Initialize",
+		"skip": "Skip"
+	},
+	"ko": {
+		"question": "AGENTS 표준 구조가 없습니다. 표준을 초기화하고 프로젝트 컨텍스트를 채울까요?",
+		"initialize": "초기화",
+		"skip": "건너뛰기"
+	},
+	"ja": {
+		"question": "このワークスペースには AGENTS 標準構成がありません。初期化してプロジェクトのコンテキストを作成しますか？",
+		"initialize": "初期化",
+		"skip": "スキップ"
+	},
+	"zh-CN": {
+		"question": "此工作区没有 AGENTS 标准结构。要初始化并填写项目上下文吗？",
+		"initialize": "初始化",
+		"skip": "跳过"
+	},
+	"fr": {
+		"question": "Cet espace de travail n'a pas de structure standard AGENTS. L'initialiser et renseigner le contexte du projet ?",
+		"initialize": "Initialiser",
+		"skip": "Ignorer"
+	},
+	"de": {
+		"question": "Dieser Arbeitsbereich hat keine AGENTS-Standardstruktur. Initialisieren und den Projektkontext ausfüllen?",
+		"initialize": "Initialisieren",
+		"skip": "Überspringen"
+	},
+	"ru": {
+		"question": "В этой рабочей области нет стандартной структуры AGENTS. Инициализировать её и заполнить контекст проекта?",
+		"initialize": "Инициализировать",
+		"skip": "Пропустить"
+	}
+}

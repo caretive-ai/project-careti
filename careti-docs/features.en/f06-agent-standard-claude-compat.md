@@ -220,6 +220,10 @@ References .agents/workflows/feature-development.md:
 - **AGENTS hierarchy**: load root `AGENTS.md`, then combine nested `AGENTS.md` files (recursive).
 - **Prompt assembly order**: preferred language → architecture philosophy → global rules → `.agents/context` → `.users/context` → `AGENTS.md` → ignore rules.
 - **Init notice**: in Careti mode, missing standard files trigger a system prompt notice with `/init` guidance.
+- **Init question**: starting a task in a project folder without the standard structure asks whether to initialize it (`careti-src/core/context/agents-init-prompt.ts`).
+  - It is asked **once per workspace**. Whatever the user picks, the answer is recorded in workspace-scoped storage and the question is not repeated. Use `/init` to initialize later.
+  - The wording follows the user's language setting and lives in `agents-init-prompt.messages.json` for the 7 UI languages. Languages the UI does not support get English.
+  - Before 2026-12-30 the wording was hardcoded in Korean and the question came back on every new task even after "Skip".
 - **/init**: copies `assets/agents_template` to the workspace, never overwrites existing files, and injects `agents-init.md` instructions.
 - **Context separation**: `ContextSeparator` loads system context (JSON) and user context (Markdown) separately.
 - **Legacy fallback**: if new paths don't exist, automatically checks legacy paths and provides migration guidance.

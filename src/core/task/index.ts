@@ -1,6 +1,13 @@
 import { setTimeout as setTimeoutPromise } from "node:timers/promises"
 // CARETI MODIFICATION: import finish-reason handler for GLM4.7 loop fix
 import { shouldEndLoopByFinishReason } from "@careti/core/api/transform/finish-reason"
+// CARETI MODIFICATION: AGENTS 초기화 질문의 문구(7개 언어)와 "한 번만 묻기"
+import {
+	getAgentsInitPrompt,
+	isInitializeAnswer,
+	markAgentsInitPromptAnswered,
+	wasAgentsInitPromptAnswered,
+} from "@careti/core/context/agents-init-prompt"
 // CARETI MODIFICATION: command_output 질문은 한 번에 하나만 두고 명령이 끝나면 푼다
 import { CommandOutputAsk } from "@careti/core/task/command-output-ask"
 // CARETI MODIFICATION: use careti image registry/scope from careti-src
@@ -1375,24 +1382,28 @@ export class Task {
 			return
 		}
 
+		// CARETI MODIFICATION: 이 워크스페이스에서 이미 답했으면 다시 묻지 않는다. 문구는 사용자의 언어 설정을 따른다.
+		const workspaceState = this.controller.context?.workspaceState
+		if (wasAgentsInitPromptAnswered(workspaceState)) {
+			return
+		}
+		const initPrompt = getAgentsInitPrompt(this.stateManager.getGlobalSettingsKey("preferredLanguage"))
+
 		this.taskState.agentsInitPrompted = true
 
 		const promptPayload = {
-			question: "AGENTS 표준 구조가 없습니다. 표준을 초기화하고 프로젝트 컨텍스트를 채울까요?",
-			options: ["초기화", "건너뛰기"],
+			question: initPrompt.question,
+			options: [initPrompt.initialize, initPrompt.skip],
 			type: "agents_init",
 		}
 
 		const { response, text } = await this.ask("followup", JSON.stringify(promptPayload))
+		await markAgentsInitPromptAnswered(workspaceState) // CARETI MODIFICATION: 무엇을 골랐든 한 번 답한 것으로 남긴다
 		if (response !== "messageResponse") {
 			return
 		}
 
-		const responseText = (text ?? "").trim()
-		const approved =
-			responseText.startsWith("초기화") || responseText.toLowerCase().startsWith("init") || responseText.startsWith("예")
-
-		if (!approved) {
+		if (!isInitializeAnswer(text, initPrompt)) {
 			return
 		}
 

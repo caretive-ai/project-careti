@@ -552,10 +552,10 @@ func startClineCore(corePort, hostPort int) (*exec.Cmd, error) {
 
 	env = append(env,
 		fmt.Sprintf("NODE_PATH=%s", nodePath),
-		"GRPC_TRACE=all",
-		"GRPC_VERBOSITY=DEBUG",
 		"NODE_ENV=development",
 	)
+	// CARETI MODIFICATION: gRPC 전체 추적은 --verbose일 때만 켠다 (core_env.go)
+	env = append(env, coreDebugEnv(Config.Verbose)...)
 	cmd.Env = env
 
 	if Config.Verbose {

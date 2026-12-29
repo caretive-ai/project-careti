@@ -18,6 +18,9 @@ const (
 	ConfigDirName = ".caret"
 	// SupportURL should point to the Caret issue tracker.
 	SupportURL = "https://github.com/caretive-ai/project-careti/issues"
+	// CARETI MODIFICATION: NpmPackageName is the npm package this CLI is published as (cli-careti/package.json).
+	// The updater checks and installs only this package.
+	NpmPackageName = "@caretive/careti-cli"
 )
 
 var (

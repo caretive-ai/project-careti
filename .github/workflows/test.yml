@@ -203,6 +203,11 @@ jobs:
             - name: Build CLI binaries
               run: npm run compile-cli-all-platforms
 
+            # 업데이터가 Careti CLI 패키지만 조회·설치하는지 등 CLI의 Go 유닛 테스트.
+            # 위 단계가 Go용 proto 코드를 생성하므로 그 뒤에 둔다
+            - name: CLI unit tests
+              run: cd cli && go test ./pkg/cli/updater/ ./pkg/cli/global/
+
             - name: Download ripgrep binaries
               run: npm run download-ripgrep
 

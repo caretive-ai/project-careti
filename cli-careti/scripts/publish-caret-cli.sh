@@ -17,6 +17,8 @@ if [[ -z "${CARET_NPM_TOKEN:-}" ]]; then
   exit 1
 fi
 
+# CARETI MODIFICATION: 토큰이 든 .npmrc는 배포가 끝나면(실패해도) 지운다. 남아 있으면 `git add -A`에 딸려 갈 수 있다
+trap 'rm -f "${PKG_DIR}/.npmrc"' EXIT
 echo "//registry.npmjs.org/:_authToken=${CARET_NPM_TOKEN}" > "${PKG_DIR}/.npmrc"
 
 cd "${PKG_DIR}"

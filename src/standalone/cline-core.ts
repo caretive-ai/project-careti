@@ -1,3 +1,4 @@
+import { resolveStandaloneBinary } from "@careti/services/ripgrep/standalone-binary"
 import { ExternalDiffViewProvider } from "@hosts/external/ExternalDiffviewProvider"
 import { ExternalWebviewProvider } from "@hosts/external/ExternalWebviewProvider"
 import { ExternalHostBridgeClientManager } from "@hosts/external/host-bridge-client-manager"
@@ -9,7 +10,6 @@ import {
 } from "@generated/hosts/host-bridge-client-types"
 import { HostBridgeClientProvider } from "@/hosts/host-provider-types"
 import { retryOperation } from "@utils/retry"
-import * as path from "path"
 import { initialize, tearDown } from "@/common"
 import { SqliteLockManager } from "@/core/locks/SqliteLockManager"
 import { WebviewProvider } from "@/core/webview"
@@ -155,7 +155,8 @@ function setupHostProviderForStdio(extensionContext: any, extensionDir: string, 
 	const getCallbackUrl = (): Promise<string> => {
 		return AuthHandler.getInstance().getCallbackUrl()
 	}
-	const getBinaryLocation = async (name: string): Promise<string> => path.join(process.cwd(), name)
+	// CARETI MODIFICATION: 실행 폴더에 없으면 패키지에 든 플랫폼별 ripgrep을 쓴다 (설치 후 스크립트가 막힌 경우)
+	const getBinaryLocation = async (name: string): Promise<string> => resolveStandaloneBinary(process.cwd(), name)
 
 	// stdio 모드에서는 host-bridge가 없으므로 스텁 매니저 사용
 	// Tauri 측에서 필요한 호스트 기능을 구현해야 함
@@ -326,7 +327,8 @@ function setupHostProvider(extensionContext: any, extensionDir: string, dataDir:
 		return AuthHandler.getInstance().getCallbackUrl()
 	}
 	// cline-core expects the binaries to be unpacked in the directory where it is running.
-	const getBinaryLocation = async (name: string): Promise<string> => path.join(process.cwd(), name)
+	// CARETI MODIFICATION: 실행 폴더에 없으면 패키지에 든 플랫폼별 ripgrep을 쓴다 (설치 후 스크립트가 막힌 경우)
+	const getBinaryLocation = async (name: string): Promise<string> => resolveStandaloneBinary(process.cwd(), name)
 
 	HostProvider.initialize(
 		createWebview,

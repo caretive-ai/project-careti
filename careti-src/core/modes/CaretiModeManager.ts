@@ -1,3 +1,4 @@
+import { isToolAllowedInChatbotMode } from "@careti/core/modes/chatbot-tool-policy"
 import * as vscode from "vscode"
 import { Logger } from "@/services/logging/Logger"
 
@@ -66,7 +67,6 @@ export class CaretiModeManager {
 			Logger.warn("[CaretiModeManager] Not initialized, returning default 'agent' mode")
 			return "agent"
 		}
-		console.log(`[CaretiModeManager] 📍 Current mode: ${CaretiModeManager.caretMode}`)
 		return CaretiModeManager.caretMode
 	}
 
@@ -119,28 +119,7 @@ export class CaretiModeManager {
 	 * Check if current mode allows tool usage
 	 */
 	static isToolAllowed(toolName: string): boolean {
-		const allowed =
-			CaretiModeManager.caretMode === "agent" ||
-			(() => {
-				if (CaretiModeManager.caretMode === "chatbot") {
-					// CHATBOT mode: read-only tools only
-					const allowedInChatbot = [
-						"read_file",
-						"list_files",
-						"search_files",
-						"list_code_definition_names",
-						"ask_followup_question",
-						"web_fetch",
-						"attempt_completion",
-					]
-					return allowedInChatbot.includes(toolName)
-				}
-				return false
-			})()
-
-		console.log(
-			`[CaretiModeManager] 🔧 Tool permission check: "${toolName}" → ${allowed ? "ALLOWED" : "BLOCKED"} (mode: ${CaretiModeManager.caretMode})`,
-		)
-		return allowed
+		// 규칙은 chatbot-tool-policy에 있다. 도구 실행기와 프롬프트가 같은 규칙을 쓴다.
+		return CaretiModeManager.caretMode === "agent" || isToolAllowedInChatbotMode(toolName)
 	}
 }

@@ -29,7 +29,10 @@ Careti의 프롬프트 시스템은 **JSON 기반의 동적 프롬프트**와 **
 ### 1. Core (System Prompt)
 - **`src/core/prompts/system-prompt/index.ts`**: `modeSystem` 분기 로직 (Careti vs Cline).
 - **`careti-src/core/prompts/CaretiPromptWrapper.ts`**: JSON 템플릿 로드 및 프롬프트 조립.
-- **`careti-src/core/prompts/CaretModeManager.ts`**: 모드별 도구 제한 및 권한 관리.
+- **`careti-src/core/modes/CaretiModeManager.ts`**: 현재 Careti 모드(Chatbot/Agent) 관리.
+- **`careti-src/core/modes/chatbot-tool-policy.ts`**: Chatbot 모드에서 실행할 수 있는 도구 규칙. 프롬프트와 도구 실행기가 함께 쓴다.
+- **`src/core/task/ToolExecutor.ts`**: 도구 실행 직전에 위 규칙으로 차단(Careti 모드 시스템의 Chatbot 모드에서만).
+- **`careti-src/core/prompts/system/template-vars.ts`**: 프롬프트 자리 표시(`{{...}}`)에 넣을 실제 환경 값.
 - **`careti-src/core/prompts/CaretiJsonAdapter.ts`**: JSON 설정 파싱 및 용어 치환 로직.
 
 ### 2. Resources (JSON Prompts)
@@ -116,22 +119,38 @@ careti-src/core/prompts/CaretModeManager.ts
 
 ### 도구 제한 시스템
 
-```typescript
-// CaretModeManager.ts
-static isToolAllowed(toolName: string): boolean {
-    if (this.caretMode === "agent") return true
+제한은 두 단계로 건다. 두 단계는 같은 목록(`chatbot-tool-policy.ts`)을 쓴다.
 
-    if (this.caretMode === "chatbot") {
-        const allowedInChatbot = [
-            "read_file", "list_files", "search_files",
-            "ask_followup_question", "web_fetch"
-        ]
-        return allowedInChatbot.includes(toolName)
-    }
+1. **프롬프트**: Chatbot 모드에서는 아래 도구의 설명만 모델에 준다.
+   `read_file`, `list_files`, `search_files`, `list_code_definition_names`, `ask_followup_question`, `web_fetch`, `attempt_completion`
+2. **실행**: 도구 실행기(`ToolExecutor`)가 실행 직전에 같은 규칙을 확인한다. 허용되지 않은 도구면 실행하지 않고, 모델과 사용자에게 "CHATBOT MODE에서는 쓸 수 없다, AGENT MODE로 바꿔 달라"는 오류를 돌려준다. 스트리밍 중인 부분 요청도 거부한다.
 
-    return false
-}
-```
+실행 단계에서는 모델에 안내하지 않는 다음 도구도 허용한다. 시스템이 요청하거나 사용자가 슬래시 명령으로 시킨 것이고 작업 공간을 바꾸지 않는다. 막으면 Chatbot 모드에서 긴 대화의 자동 요약과 `/newtask`, `/smol`, `/reportbug`가 동작하지 않는다.
+`summarize_task`, `condense`, `new_task`, `report_bug`, `plan_mode_respond`, `act_mode_respond`, `focus_chain`
+
+제한은 Careti 모드 시스템의 Chatbot 모드에서만 적용한다. Agent 모드와 Cline 모드 시스템(Plan/Act 제한을 따로 가진다)은 영향을 받지 않는다.
+
+> 2026-12-30 이전에는 1단계(프롬프트)만 있었다. `isToolAllowed()`를 실행기가 부르지 않아, 모델이 요청하면 Chatbot 모드에서도 명령 실행 등이 그대로 실행됐다.
+
+### 환경 정보와 자리 표시
+
+JSON 섹션의 자리 표시는 `template-vars.ts`가 실제 값으로 채운다. 문구는 JSON에 두고 코드에서는 값만 만든다.
+
+| 자리 표시 | 값 |
+| --- | --- |
+| `{{working_dir}}` | 워크스페이스 경로(`context.cwd`). 확장 호스트의 실행 위치가 아니다 |
+| `{{shell}}` | `getShell()`이 감지한 셸 (Cline 프롬프트와 같은 출처) |
+| `{{os}}` | 사람이 읽는 OS 이름. Windows는 `os.version()`, 그 밖은 `os-name` (Windows에서 `os-name`은 호출마다 약 0.7초를 막는다) |
+| `{{home_dir}}` | `os.homedir()` |
+| `{{workspace_roots}}` | 워크스페이스 루트가 둘 이상일 때의 루트 이름·경로 목록 |
+| `{{mcp_servers_list}}` | 연결된 MCP 서버와 도구·리소스 목록 (Cline의 MCP 구성요소와 같은 형식) |
+
+- 섹션에 `"conditional"`을 두면 그 조건이 성립할 때만 들어간다: `mcp_servers_available`, `multi_root_workspace`.
+- Cline에서 가져온 도구 설명의 자리 표시(`{{CWD}}`, `{{MULTI_ROOT_HINT}}`, 브라우저 크기 등)도 Cline과 같은 값으로 채운다.
+- 스킬 목록은 Agent 모드에서 Cline 프롬프트와 같은 구성요소(`commands.ts`)로 넣는다.
+- Chatbot 모드는 MCP 도구와 스킬을 쓸 수 없으므로 목록을 넣지 않고, MCP 서버가 연결돼 있으면 "AGENT 모드에서 쓸 수 있다"는 안내만 넣는다.
+
+> 2026-12-30 이전에는 작업 폴더가 `process.cwd()`, 셸이 `SHELL` 환경 변수(없으면 `/bin/bash`)였고, MCP 목록은 "No MCP servers currently connected"로 고정이었다. 도구 설명의 `{{CWD}}`는 채워지지 않은 채 모델에 전달됐다.
 
 ---
 

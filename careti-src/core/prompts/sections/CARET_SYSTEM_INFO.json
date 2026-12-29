@@ -5,6 +5,12 @@
 				"content": "# SYSTEM CONTEXT\n\n## Environment\n\n**OS**: {{os}} | **Shell**: {{shell}} | **Home**: {{home_dir}} | **CWD**: {{working_dir}}",
 				"mode": "both",
 				"tokens": "~60"
+			},
+			{
+				"content": "## Workspace Roots\n\nThis workspace has more than one root folder. **CWD** above is the primary root.\n\n{{workspace_roots}}",
+				"mode": "both",
+				"tokens": "~40",
+				"conditional": "multi_root_workspace"
 			}
 		]
 	},

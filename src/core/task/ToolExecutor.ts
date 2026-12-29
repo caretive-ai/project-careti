@@ -20,6 +20,9 @@ import { MessageStateHandler } from "./message-state"
 import { TaskState } from "./TaskState"
 // CARETI MODIFICATION: use careti image registry + tool handler from careti-src
 import { ImageRegistry } from "@careti/core/task/images/ImageRegistry"
+// CARETI MODIFICATION: 챗봇 모드 도구 제한 (F07)
+import { getChatbotModeToolBlockMessage } from "@careti/core/modes/chatbot-tool-policy"
+import { CaretiModeManager } from "@careti/core/modes/CaretiModeManager"
 import { AutoApprove } from "./tools/autoApprove"
 import { AccessMcpResourceHandler } from "./tools/handlers/AccessMcpResourceHandler"
 import { ActModeRespondHandler } from "./tools/handlers/ActModeRespondHandler"
@@ -373,6 +376,19 @@ export class ToolExecutor {
 					await this.saveCheckpoint()
 					return true
 				}
+			}
+
+			// CARETI MODIFICATION: Careti 챗봇 모드는 읽기 전용 도구만 실행한다 (F07). 판정 규칙은 careti-src에 있다.
+			const chatbotBlockMessage = getChatbotModeToolBlockMessage(
+				block.name,
+				this.stateManager.getGlobalStateKey("caretModeSystem"),
+				CaretiModeManager.getCurrentCaretMode(),
+			)
+			if (chatbotBlockMessage) {
+				await this.say("error", chatbotBlockMessage)
+				this.pushToolResult(formatResponse.toolError(chatbotBlockMessage), block)
+				await this.saveCheckpoint()
+				return true
 			}
 
 			// Logic for plan-mode tool call restrictions

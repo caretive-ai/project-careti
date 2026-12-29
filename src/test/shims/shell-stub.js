@@ -1,5 +1,6 @@
 // CARETI MODIFICATION: test stub for shell utilities to avoid ESM loader issues
 module.exports = {
+	getShell: () => "/bin/sh", // CARETI MODIFICATION: Careti 프롬프트가 셸을 getShell()로 얻는다
 	getShellPath: async () => "/bin/sh",
 	getUserShell: () => "/bin/sh",
 	getDefaultShell: () => "/bin/sh",

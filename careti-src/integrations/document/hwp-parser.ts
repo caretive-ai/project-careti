@@ -2,6 +2,7 @@
 // Uses @ohah/hwpjs library for parsing legacy HWP binary format
 // HWP 5.0 is an OLE-based binary format (different from ZIP-based HWPX)
 
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import * as fs from "fs/promises"
 
 import { Logger } from "@/services/logging/Logger"
@@ -16,8 +17,8 @@ try {
 	hwpjs = require("@ohah/hwpjs")
 } catch (error) {
 	hwpjsLoadError = error instanceof Error ? error.message : String(error)
-	// CARETI MODIFICATION: Use console.warn at module-load time to avoid HostProvider initialization order issue
-	console.warn(`[HwpParser] @ohah/hwpjs module not available: ${hwpjsLoadError}`)
+	// 모듈을 불러오는 시점이라 호스트가 아직 없을 수 있다. CaretiLogger는 그때 콘솔로 남긴다
+	CaretiLogger.warn(`[HwpParser] @ohah/hwpjs module not available: ${hwpjsLoadError}`)
 }
 
 /**

@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { Anthropic } from "@anthropic-ai/sdk"
 import { bizRouterModelInfoSaneDefaults, BizRouterModelInfo } from "@shared/api"
 import OpenAI from "openai"
@@ -119,11 +120,11 @@ export class BizRouterHandler implements ApiHandler {
 				this.modelInfoCacheTimestamp = now
 				return data
 			} else {
-				console.warn("Failed to fetch BizRouter model info:", response.statusText)
+				CaretiLogger.warn("Failed to fetch BizRouter model info:", response.statusText)
 				return undefined
 			}
 		} catch (error) {
-			console.warn("Error fetching BizRouter model info:", error)
+			CaretiLogger.warn("Error fetching BizRouter model info:", error)
 			return undefined
 		}
 	}
@@ -146,7 +147,7 @@ export class BizRouterHandler implements ApiHandler {
 				}
 			}
 		} catch (error) {
-			console.warn("Error getting BizRouter model cost info:", error)
+			CaretiLogger.warn("Error getting BizRouter model cost info:", error)
 		}
 
 		// Fallback to zero costs if we can't get the information
@@ -177,7 +178,7 @@ export class BizRouterHandler implements ApiHandler {
 
 			return totalCost
 		} catch (error) {
-			console.error("Error calculating spend:", error)
+			CaretiLogger.error("Error calculating spend:", error)
 			return undefined
 		}
 	}
@@ -293,12 +294,15 @@ export class BizRouterHandler implements ApiHandler {
 
 		// OpenAI-compatible parameters
 		if (modelConfig.topP !== undefined && !isNaN(modelConfig.topP)) requestParams.top_p = modelConfig.topP
-		if (modelConfig.frequencyPenalty !== undefined && !isNaN(modelConfig.frequencyPenalty)) requestParams.frequency_penalty = modelConfig.frequencyPenalty
-		if (modelConfig.presencePenalty !== undefined && !isNaN(modelConfig.presencePenalty)) requestParams.presence_penalty = modelConfig.presencePenalty
+		if (modelConfig.frequencyPenalty !== undefined && !isNaN(modelConfig.frequencyPenalty))
+			requestParams.frequency_penalty = modelConfig.frequencyPenalty
+		if (modelConfig.presencePenalty !== undefined && !isNaN(modelConfig.presencePenalty))
+			requestParams.presence_penalty = modelConfig.presencePenalty
 
 		// BizRouter extended parameters (Anthropic, Google models)
 		if (modelConfig.topK !== undefined && !isNaN(modelConfig.topK)) requestParams.top_k = modelConfig.topK
-		if (modelConfig.repetitionPenalty !== undefined && !isNaN(modelConfig.repetitionPenalty)) requestParams.repetition_penalty = modelConfig.repetitionPenalty
+		if (modelConfig.repetitionPenalty !== undefined && !isNaN(modelConfig.repetitionPenalty))
+			requestParams.repetition_penalty = modelConfig.repetitionPenalty
 		if (modelConfig.minP !== undefined && !isNaN(modelConfig.minP)) requestParams.min_p = modelConfig.minP
 
 		const stream = (await client.chat.completions.create(

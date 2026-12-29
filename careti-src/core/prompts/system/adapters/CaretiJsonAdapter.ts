@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { CHATBOT_ADVERTISED_TOOLS } from "@careti/core/modes/chatbot-tool-policy"
 import { IPromptSystem } from "@careti/core/prompts/system/IPromptSystem"
 import { JsonTemplateLoader } from "@careti/core/prompts/system/JsonTemplateLoader"
@@ -392,12 +393,12 @@ export class CaretiJsonAdapter implements IPromptSystem {
 
 			toolsContent += filteredTools.join("\n\n")
 
-			console.log(
+			CaretiLogger.debug(
 				`[CaretiJsonAdapter] ✅ Generated Cline tools section: ${filteredTools.length}/${toolPrompts.length} tools (${toolsContent.length} chars)`,
 			)
 			return toolsContent
 		} catch (error) {
-			console.error(`[CaretiJsonAdapter] ❌ Error generating Cline tools section:`, error)
+			CaretiLogger.error(`[CaretiJsonAdapter] ❌ Error generating Cline tools section:`, error)
 			return null
 		}
 	}
@@ -440,7 +441,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 			content = this.processTemplateSections(template.action_strategy.sections, isChatbotMode, vars.conditions)
 		} else if (template.tool_system?.sections) {
 			// DEPRECATED: CARET_TOOL_SYSTEM.json is no longer used - Cline original tools used instead
-			console.warn(`[CaretiJsonAdapter] ⚠️ DEPRECATED: tool_system template found - using Cline original instead`)
+			CaretiLogger.warn(`[CaretiJsonAdapter] ⚠️ DEPRECATED: tool_system template found - using Cline original instead`)
 			content = this.processTemplateSections(template.tool_system.sections, isChatbotMode, vars.conditions)
 		} else if (template.mcp_integration?.sections) {
 			content = this.processTemplateSections(template.mcp_integration.sections, isChatbotMode, vars.conditions)
@@ -510,7 +511,9 @@ export class CaretiJsonAdapter implements IPromptSystem {
 		// CARETI MODIFICATION: Enhanced language support - prioritize preferredLanguageInstructions
 		if ((context as any).preferredLanguageInstructions) {
 			customInstructions.push((context as any).preferredLanguageInstructions)
-			console.log(`[CaretiJsonAdapter] 🌐 Language instruction added: ${(context as any).preferredLanguageInstructions}`)
+			CaretiLogger.debug(
+				`[CaretiJsonAdapter] 🌐 Language instruction added: ${(context as any).preferredLanguageInstructions}`,
+			)
 		}
 
 		if ((context as any).globalClineRulesFileInstructions) {
@@ -542,7 +545,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 		}
 
 		const result = customInstructions.join("\n\n")
-		console.log(
+		CaretiLogger.debug(
 			`[CaretiJsonAdapter] 📋 Custom instructions built: ${customInstructions.length} sections, ${result.length} chars`,
 		)
 		return result
@@ -595,7 +598,7 @@ export class CaretiJsonAdapter implements IPromptSystem {
 	 * Provides basic tool information to ensure prompt generation continues.
 	 */
 	private getFallbackToolsSection(isChatbotMode: boolean): string {
-		console.log(`[CaretiJsonAdapter] 🔧 Using fallback tool section for mode: ${isChatbotMode ? "CHATBOT" : "AGENT"}`)
+		CaretiLogger.debug(`[CaretiJsonAdapter] 🔧 Using fallback tool section for mode: ${isChatbotMode ? "CHATBOT" : "AGENT"}`)
 
 		let toolsContent = "# TOOL USAGE SYSTEM\n\n"
 

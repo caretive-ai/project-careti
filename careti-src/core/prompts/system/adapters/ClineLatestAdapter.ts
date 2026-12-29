@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import type { SystemPromptContext as ClineSystemPromptContext } from "@/core/prompts/system-prompt/types"
 import { IPromptSystem } from "@careti/core/prompts/system/IPromptSystem"
 import { CaretSystemPromptContext } from "@careti/core/prompts/system/types"
@@ -17,7 +18,7 @@ export class ClineLatestAdapter implements IPromptSystem {
 			// The Careti context is compatible with the Cline context.
 			return await registry.get(context as ClineSystemPromptContext)
 		} catch (error) {
-			console.error("Error dynamically importing or using PromptRegistry:", error)
+			CaretiLogger.error("Error dynamically importing or using PromptRegistry:", error)
 			return "Error: Could not load cline-latest's prompt system."
 		}
 	}

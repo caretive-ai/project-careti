@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import type { CaretModeSystem } from "@careti/shared/ModeSystem"
 import { randomBytes } from "crypto"
 import * as vscode from "vscode"
@@ -24,10 +25,10 @@ export class CaretiGlobalManager {
 	 * Initialize the singleton instance
 	 */
 	public static initialize(initialMode: CaretModeSystem = "careti"): CaretiGlobalManager {
-		console.log(`[CaretiGlobalManager] 🚀 Initializing with mode: ${initialMode}`)
+		CaretiLogger.debug(`[CaretiGlobalManager] 🚀 Initializing with mode: ${initialMode}`)
 		if (CaretiGlobalManager.instance) {
 			// Allow re-initialization to update mode
-			console.log(
+			CaretiLogger.debug(
 				`[CaretiGlobalManager] 📝 Re-initializing existing instance: ${CaretiGlobalManager.instance._currentMode} → ${initialMode}`,
 			)
 			CaretiGlobalManager.instance._currentMode = initialMode
@@ -36,7 +37,7 @@ export class CaretiGlobalManager {
 
 		CaretiGlobalManager.instance = new CaretiGlobalManager()
 		CaretiGlobalManager.instance._currentMode = initialMode
-		console.log(`[CaretiGlobalManager] ✅ New instance created with mode: ${initialMode}`)
+		CaretiLogger.debug(`[CaretiGlobalManager] ✅ New instance created with mode: ${initialMode}`)
 		return CaretiGlobalManager.instance
 	}
 
@@ -68,9 +69,9 @@ export class CaretiGlobalManager {
 	}
 
 	public setCurrentMode(mode: CaretModeSystem): void {
-		console.log(`[CaretiGlobalManager] 🔄 Mode switching: ${this._currentMode} → ${mode}`)
+		CaretiLogger.debug(`[CaretiGlobalManager] 🔄 Mode switching: ${this._currentMode} → ${mode}`)
 		this._currentMode = mode
-		console.log(`[CaretiGlobalManager] ✅ Mode switched successfully to: ${mode}`)
+		CaretiLogger.debug(`[CaretiGlobalManager] ✅ Mode switched successfully to: ${mode}`)
 	}
 
 	public getCurrentBrandName(): string {
@@ -130,7 +131,7 @@ export class CaretiGlobalManager {
 	 * Login with Auth0 and get JWT token
 	 */
 	public async login(): Promise<void> {
-		console.log("[CARET-GLOBAL-MANAGER] 🚀 Starting external authentication flow")
+		CaretiLogger.debug("[CARET-GLOBAL-MANAGER] 🚀 Starting external authentication flow")
 
 		try {
 			// Generate nonce for state validation
@@ -140,7 +141,7 @@ export class CaretiGlobalManager {
 			const context = vscode.workspace.workspaceFolders?.[0]?.uri
 			if (context) {
 				// TODO: Store nonce in VS Code secret storage
-				console.log("[CARET-GLOBAL-MANAGER] 🔑 Generated state nonce")
+				CaretiLogger.debug("[CARET-GLOBAL-MANAGER] 🔑 Generated state nonce")
 			}
 
 			// Build callback URL
@@ -153,13 +154,14 @@ export class CaretiGlobalManager {
 				`${authEndpoint}/login?state=${encodeURIComponent(nonce)}&callback_url=${encodeURIComponent(vsCodeCallbackUrl)}`,
 			)
 
-			console.log("[CARET-GLOBAL-MANAGER] 🌐 Opening external auth URL:", authUrl.toString())
+			// 쿼리에는 state 값이 들어 있어 로그에 남기지 않는다
+			CaretiLogger.debug(`[CARET-GLOBAL-MANAGER] 🌐 Opening external auth URL: ${authUrl.authority}${authUrl.path}`)
 			const success = await vscode.env.openExternal(authUrl)
 			if (!success) {
 				throw new Error("Failed to open external URL")
 			}
 		} catch (error) {
-			console.error("[CARET-GLOBAL-MANAGER] ❌ External authentication failed:", error)
+			CaretiLogger.error("[CARET-GLOBAL-MANAGER] ❌ External authentication failed:", error)
 			throw error
 		}
 	}
@@ -263,13 +265,13 @@ export class CaretiGlobalManager {
 		if (this._inputHistoryResolver) {
 			try {
 				await this._inputHistoryResolver(history)
-				console.log("[CARET-GLOBAL-MANAGER] ✅ Input history saved to backend")
+				CaretiLogger.debug("[CARET-GLOBAL-MANAGER] ✅ Input history saved to backend")
 			} catch (error) {
-				console.error("[CARET-GLOBAL-MANAGER] ❌ Failed to save input history:", error)
+				CaretiLogger.error("[CARET-GLOBAL-MANAGER] ❌ Failed to save input history:", error)
 				throw error
 			}
 		} else {
-			console.warn("[CARET-GLOBAL-MANAGER] Input history resolver not initialized")
+			CaretiLogger.warn("[CARET-GLOBAL-MANAGER] Input history resolver not initialized")
 		}
 	}
 
@@ -278,7 +280,7 @@ export class CaretiGlobalManager {
 	 */
 	public setInputHistoryCache(history: string[]): void {
 		this._inputHistory = history
-		console.log(`[CARET-GLOBAL-MANAGER] ✅ Input history cache updated with ${history.length} items`)
+		CaretiLogger.debug(`[CARET-GLOBAL-MANAGER] ✅ Input history cache updated with ${history.length} items`)
 	}
 
 	// Static accessors for input history

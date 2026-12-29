@@ -4,6 +4,8 @@
 /**
  * 세션 상태 타입
  */
+import { CaretiLogger } from "../services/logging/careti-logger"
+
 export type SessionStatus = "idle" | "busy" | "interrupting"
 
 /**
@@ -314,7 +316,7 @@ export class SessionManager {
 			try {
 				listener(event)
 			} catch (error) {
-				console.error("[SessionManager] Event listener error:", error)
+				CaretiLogger.error("[SessionManager] Event listener error:", error)
 			}
 		}
 	}

@@ -1,3 +1,4 @@
+import { CaretiLogger } from "@careti/services/logging/careti-logger"
 import { CaretEnv, EnvironmentConfig } from "@careti/config"
 import { CARET_API_ENDPOINT } from "@careti/shared/caret/api"
 import { Controller } from "@core/controller"
@@ -130,13 +131,13 @@ export class CaretiAuthProvider implements IAuthProvider {
 			try {
 				storedAuthData = JSON.parse(storedAuthDataString)
 			} catch (e) {
-				console.error("Failed to parse stored auth data:", e)
+				CaretiLogger.error("Failed to parse stored auth data:", e)
 				controller.stateManager.setSecret("careti:caretAccountId", undefined)
 				return null
 			}
 
 			if (!storedAuthData.refreshToken || !storedAuthData?.idToken) {
-				console.error("No valid token found in stored authentication data")
+				CaretiLogger.error("No valid token found in stored authentication data")
 				controller.stateManager.setSecret("careti:caretAccountId", undefined)
 				return null
 			}
@@ -186,10 +187,10 @@ export class CaretiAuthProvider implements IAuthProvider {
 				storedAuthData.userInfo.id = payload.external_id
 			}
 
-			console.log("Successfully retrieved and validated stored auth token")
+			CaretiLogger.debug("Successfully retrieved and validated stored auth token")
 			return storedAuthData
 		} catch (error) {
-			console.error("Error retrieving stored authentication credential:", error)
+			CaretiLogger.error("Error retrieving stored authentication credential:", error)
 			return null
 		}
 	}
@@ -288,7 +289,8 @@ export class CaretiAuthProvider implements IAuthProvider {
 		// Ensure the redirect_uri is properly encoded and included
 		authUrl.searchParams.set("redirect_uri", callbackUrl)
 
-		console.log("authUrl", authUrl)
+		// 쿼리에는 state 값이 들어 있어 로그에 남기지 않는다
+		CaretiLogger.debug(`authUrl ${authUrl.origin}${authUrl.pathname}`)
 
 		// The server will respond with a 302 redirect to the OAuth provider
 		// We need to follow the redirect and get the final URL
@@ -323,7 +325,7 @@ export class CaretiAuthProvider implements IAuthProvider {
 
 			throw new Error("Unexpected response from auth server")
 		} catch (error) {
-			console.error("Error during authentication request:", error)
+			CaretiLogger.error("Error during authentication request:", error)
 			throw new Error(`Authentication failed: ${error instanceof Error ? error.message : "Unknown error"}`)
 		}
 	}
@@ -386,7 +388,7 @@ export class CaretiAuthProvider implements IAuthProvider {
 
 			return caretAuthInfo
 		} catch (error) {
-			console.error("Error handling auth callback:", error)
+			CaretiLogger.error("Error handling auth callback:", error)
 			throw error
 		}
 	}

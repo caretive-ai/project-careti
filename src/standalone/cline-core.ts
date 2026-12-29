@@ -203,52 +203,116 @@ class StdioWorkspaceServiceClient implements WorkspaceServiceClientInterface {
 			paths: [workspacePath],
 		}
 	}
-	async saveOpenDocumentIfDirty(_request: any): Promise<any> { return {} }
-	async getDiagnostics(_request: any): Promise<any> { return { diagnostics: [] } }
-	async openProblemsPanel(_request: any): Promise<any> { return {} }
-	async openInFileExplorerPanel(_request: any): Promise<any> { return {} }
-	async openClineSidebarPanel(_request: any): Promise<any> { return {} }
-	async openTerminalPanel(_request: any): Promise<any> { return {} }
-	async executeCommandInTerminal(_request: any): Promise<any> { return { output: "" } }
+	async saveOpenDocumentIfDirty(_request: any): Promise<any> {
+		return {}
+	}
+	async getDiagnostics(_request: any): Promise<any> {
+		return { diagnostics: [] }
+	}
+	async openProblemsPanel(_request: any): Promise<any> {
+		return {}
+	}
+	async openInFileExplorerPanel(_request: any): Promise<any> {
+		return {}
+	}
+	async openClineSidebarPanel(_request: any): Promise<any> {
+		return {}
+	}
+	async openTerminalPanel(_request: any): Promise<any> {
+		return {}
+	}
+	async executeCommandInTerminal(_request: any): Promise<any> {
+		return { output: "" }
+	}
 }
 
 // 스텁 Env 클라이언트
 class StdioEnvServiceClient implements EnvServiceClientInterface {
-	async clipboardWriteText(_request: any): Promise<any> { return {} }
-	async clipboardReadText(_request: any): Promise<any> { return { value: "" } }
-	async getHostVersion(_request: any): Promise<any> { return { version: "tauri-standalone" } }
+	async clipboardWriteText(_request: any): Promise<any> {
+		return {}
+	}
+	async clipboardReadText(_request: any): Promise<any> {
+		return { value: "" }
+	}
+	async getHostVersion(_request: any): Promise<any> {
+		return { version: "tauri-standalone" }
+	}
 	// CARETI MODIFICATION: Standalone 모드에서는 IDE 리다이렉트 URI가 없음
 	// undefined를 반환하면 AuthHandler가 리다이렉트 없이 성공 페이지만 표시
-	async getIdeRedirectUri(_request: any): Promise<any> { throw new Error("No IDE redirect URI in standalone mode") }
-	async getTelemetrySettings(_request: any): Promise<any> { return { enabled: false } }
-	subscribeToTelemetrySettings(_request: any, _callbacks: any): () => void { return () => {} }
-	async shutdown(_request: any): Promise<any> { return {} }
+	async getIdeRedirectUri(_request: any): Promise<any> {
+		throw new Error("No IDE redirect URI in standalone mode")
+	}
+	async getTelemetrySettings(_request: any): Promise<any> {
+		return { enabled: false }
+	}
+	subscribeToTelemetrySettings(_request: any, _callbacks: any): () => void {
+		return () => {}
+	}
+	async shutdown(_request: any): Promise<any> {
+		return {}
+	}
 }
 
 // 스텁 Window 클라이언트
 class StdioWindowServiceClient implements WindowServiceClientInterface {
-	async showTextDocument(_request: any): Promise<any> { return {} }
-	async showOpenDialogue(_request: any): Promise<any> { return { uris: [] } }
-	async showMessage(_request: any): Promise<any> { return {} }
-	async showInputBox(_request: any): Promise<any> { return { value: "" } }
-	async showSaveDialog(_request: any): Promise<any> { return {} }
-	async openFile(_request: any): Promise<any> { return {} }
-	async openSettings(_request: any): Promise<any> { return {} }
-	async getOpenTabs(_request: any): Promise<any> { return { paths: [] } }
-	async getVisibleTabs(_request: any): Promise<any> { return { paths: [] } }
-	async getActiveEditor(_request: any): Promise<any> { return {} }
+	async showTextDocument(_request: any): Promise<any> {
+		return {}
+	}
+	async showOpenDialogue(_request: any): Promise<any> {
+		return { uris: [] }
+	}
+	async showMessage(_request: any): Promise<any> {
+		return {}
+	}
+	async showInputBox(_request: any): Promise<any> {
+		return { value: "" }
+	}
+	async showSaveDialog(_request: any): Promise<any> {
+		return {}
+	}
+	async openFile(_request: any): Promise<any> {
+		return {}
+	}
+	async openSettings(_request: any): Promise<any> {
+		return {}
+	}
+	async getOpenTabs(_request: any): Promise<any> {
+		return { paths: [] }
+	}
+	async getVisibleTabs(_request: any): Promise<any> {
+		return { paths: [] }
+	}
+	async getActiveEditor(_request: any): Promise<any> {
+		return {}
+	}
 }
 
 // 스텁 Diff 클라이언트
 class StubiDiffServiceClient implements DiffServiceClientInterface {
-	async openDiff(_request: any): Promise<any> { return {} }
-	async getDocumentText(_request: any): Promise<any> { return { text: "" } }
-	async replaceText(_request: any): Promise<any> { return {} }
-	async scrollDiff(_request: any): Promise<any> { return {} }
-	async truncateDocument(_request: any): Promise<any> { return {} }
-	async saveDocument(_request: any): Promise<any> { return {} }
-	async closeAllDiffs(_request: any): Promise<any> { return {} }
-	async openMultiFileDiff(_request: any): Promise<any> { return {} }
+	async openDiff(_request: any): Promise<any> {
+		return {}
+	}
+	async getDocumentText(_request: any): Promise<any> {
+		return { text: "" }
+	}
+	async replaceText(_request: any): Promise<any> {
+		return {}
+	}
+	async scrollDiff(_request: any): Promise<any> {
+		return {}
+	}
+	async truncateDocument(_request: any): Promise<any> {
+		return {}
+	}
+	async saveDocument(_request: any): Promise<any> {
+		return {}
+	}
+	async closeAllDiffs(_request: any): Promise<any> {
+		return {}
+	}
+	async openMultiFileDiff(_request: any): Promise<any> {
+		return {}
+	}
 }
 
 function setupHostProvider(extensionContext: any, extensionDir: string, dataDir: string) {

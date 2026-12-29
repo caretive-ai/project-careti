@@ -68,7 +68,18 @@ Commands run by `execute_command` and `attempt_completion` **wait until the comm
   - Clicking "Proceed While Running" returns immediately with a "still running" result. An auto-approved command running for more than 30 seconds triggers a notification.
   - The 3-second fallback without shell integration remains. Silent periods follow patch 1. As a result, **a command that never ends (a dev server, for example) no longer moves on automatically when it is silent**; the user must click "Proceed While Running". Remaining limitation: on Linux and macOS, a command that runs only shell builtins silently for more than 5 seconds is still treated as completed.
 
-### 5. Future Bugfix Slot
+### 5. CLI Install Check Spawned Processes Repeatedly (Issue #28, High CPU)
+The CLI banner on the welcome view and the settings view asked for the CLI install status every 1.5 seconds, and each time `careti version` and `cline version` were run through a shell. For users without the CLI, a process was spawned about once per second while those views were open.
+
+- **Fix** (`careti-src/core/task/cli-installation-check.ts`):
+  - First look for the executable on the file system (PATH and the install locations the original code checked). **If it is not there, answer "not installed" without spawning a process.**
+  - If it is there, run it once to confirm and remember the result for 10 minutes. A "not installed" result is remembered for 5 seconds, so a fresh install shows up within 5 seconds.
+  - Concurrent checks share one lookup.
+  - The webview does not ask while it is not visible.
+- **Files**: `src/core/controller/state/checkCliInstallation.ts` (calls the checker), `src/utils/cli-detector.ts` (exports the install locations), `CliInstallBanner.tsx`, `FeatureSettingsSection.tsx`.
+- The reporter's CPU profile was not available, so it is not confirmed that this removes the cause of that report.
+
+### 6. Future Bugfix Slot
 - Reserved for future Cline upstream or compatibility fixes.
 
 ---

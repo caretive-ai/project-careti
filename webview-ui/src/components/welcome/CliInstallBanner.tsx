@@ -31,16 +31,17 @@ const CliInstallBanner = () => {
 
 	// CARETI MODIFICATION: Show CLI banner for both Careti and Cline modes
 	const shouldHideBanner =
-		isCliSubagent ||
-		isInstalled ||
-		isDismissed ||
-		(lastDismissedCliBannerVersion ?? 0) >= CURRENT_CLI_BANNER_VERSION
+		isCliSubagent || isInstalled || isDismissed || (lastDismissedCliBannerVersion ?? 0) >= CURRENT_CLI_BANNER_VERSION
 
 	// Poll backend for CLI installation status (mode-aware on the controller side)
 	useEffect(() => {
 		let cancelled = false
 
 		const checkInstallation = async () => {
+			// CARETI MODIFICATION: 화면이 보이지 않을 때는 묻지 않는다 (이슈 #28)
+			if (document.visibilityState !== "visible") {
+				return
+			}
 			try {
 				const result = await StateServiceClient.checkCliInstallation(EmptyRequest.create())
 				if (!cancelled) {

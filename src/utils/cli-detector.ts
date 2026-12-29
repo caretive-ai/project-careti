@@ -6,6 +6,9 @@ import { promisify } from "util"
 
 const execAsync = promisify(exec)
 
+// CARETI MODIFICATION: 프로세스를 실행하지 않는 설치 확인(careti-src)이 같은 위치를 보도록 내보낸다
+export const getCliCandidatePaths = (binaryName: string): string[] => getCandidatePaths(binaryName)
+
 function getCandidatePaths(binaryName: string): string[] {
 	const homeDir = os.homedir()
 	const candidates: string[] = [path.join("/usr/local/bin", binaryName), path.join(homeDir, ".local/bin", binaryName)]

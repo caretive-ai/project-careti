@@ -71,6 +71,10 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 		let cancelled = false
 
 		const checkInstallation = async () => {
+			// CARETI MODIFICATION: 화면이 보이지 않을 때는 묻지 않는다 (이슈 #28)
+			if (document.visibilityState !== "visible") {
+				return
+			}
 			try {
 				const result = await StateServiceClient.checkCliInstallation(EmptyRequest.create())
 				if (!cancelled) {

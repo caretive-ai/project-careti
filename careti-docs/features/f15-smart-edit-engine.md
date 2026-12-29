@@ -183,13 +183,38 @@ SmartEditEngine 9단계 Fuzzy Matching = ~0.1ms
 |------|----------|------|
 | 1 | SimpleReplacer | 정확한 매칭 |
 | 2 | LineTrimmedReplacer | 라인별 앞뒤 공백 무시 |
-| 3 | BlockAnchorReplacer | 첫줄/끝줄 앵커 + Levenshtein 유사도 |
-| 4 | WhitespaceNormalizedReplacer | 연속 공백 정규화 |
-| 5 | IndentationFlexibleReplacer | 들여쓰기 패턴 매칭 |
-| 6 | EscapeNormalizedReplacer | 이스케이프 시퀀스 정규화 |
-| 7 | TrimmedBoundaryReplacer | 경계 트림 매칭 |
+| 3 | WhitespaceNormalizedReplacer | 연속 공백 정규화 |
+| 4 | IndentationFlexibleReplacer | 들여쓰기 패턴 매칭 |
+| 5 | EscapeNormalizedReplacer | 이스케이프 시퀀스 정규화 |
+| 6 | TrimmedBoundaryReplacer | 경계 트림 매칭 |
+| 7 | BlockAnchorReplacer | 첫줄/끝줄 앵커 + Levenshtein 유사도 |
 | 8 | ContextAwareReplacer | 컨텍스트 앵커 매칭 |
 | 9 | MultiOccurrenceReplacer | 다중 매칭 처리 |
+
+### 순서의 원칙 (2026-12-30 수정)
+
+덜 느슨한 단계가 먼저다. 1~6단계는 정규화하면 SEARCH와 같아지는 곳만 찾는다. 7~8단계는 첫 줄과 끝 줄이 같으면 가운데 내용이 달라도 잡을 수 있어서, 앞 단계가 모두 실패했을 때만 쓴다. 예전에는 BlockAnchor가 3단계라, 공백만 다른 블록이 있는데도 첫 줄과 끝 줄만 같은 다른 블록이 선택될 수 있었다.
+
+### SEARCH/REPLACE 편집에서의 순서 (`diff.ts`)
+
+SEARCH/REPLACE 편집의 폴백 순서는 `careti-src/core/editing/fallback-chain.ts`의 `findFallbackMatch()`가 정한다. `diff.ts`는 정확 일치가 실패했을 때 이 함수를 한 번 부른다.
+
+| 순서 | 단계 | 비고 |
+|------|------|------|
+| 0 | 정확 일치 (이미 처리한 위치 이후) | Cline 원본 |
+| 1 | lineTrimmed | Cline 원본 |
+| 2 | 파일 전체에서 정확 일치 | v1만. 순서가 뒤바뀐 블록 |
+| 3 | whitespaceNormalized | |
+| 4 | indentationFlexible | |
+| 5 | escapeNormalized | |
+| 6 | trimmedBoundary | |
+| 7 | blockAnchor | Cline 원본 함수 |
+| 8 | contextAware | |
+
+- **파일 전체 정확 일치가 유사도 단계보다 먼저다.** 예전에는 맨 마지막이라, 파일 앞쪽에 정확히 일치하는 블록이 있어도 뒤쪽의 비슷한 블록(첫 줄과 끝 줄만 같은 블록)이 먼저 바뀌었다.
+- **폴백이 찾은 위치는 줄 단위여야 한다.** SEARCH 블록은 줄 단위이므로, 찾은 구간의 앞과 뒤에 같은 줄의 다른 글자가 남으면 받아들이지 않고 다음 위치를 본다(`findLineAlignedMatch()`). 예전에는 공백만 다른 한 줄 검색(`fix  = 10`)이 다른 줄의 단어 내부(`prefix = 1000`)에서 잡혀 그 줄의 중간이 잘려 나갔다.
+- WhitespaceNormalizedReplacer 자체도 단어 내부는 매칭하지 않는다.
+- 테스트: `careti-src/core/editing/__tests__/edit-fallback-order.test.ts`
 
 ---
 
@@ -200,7 +225,8 @@ SmartEditEngine 9단계 Fuzzy Matching = ~0.1ms
 | `careti-src/core/editing/SmartEditEngine.ts` | 9단계 Fuzzy Matching 엔진 |
 | `careti-src/core/editing/FileLock.ts` | 파일 잠금 시스템 |
 | `careti-src/core/editing/utils/levenshtein.ts` | Levenshtein 유사도 계산 |
-| `src/core/assistant-message/diff.ts` | 8단계 fallback 통합 |
+| `careti-src/core/editing/fallback-chain.ts` | SEARCH/REPLACE 폴백 단계와 순서, 줄 단위 위치 검사 |
+| `src/core/assistant-message/diff.ts` | 정확 일치 실패 시 `findFallbackMatch()` 호출 |
 | `src/integrations/editor/DiffViewProvider.ts` | FileLock 통합 |
 | `src/integrations/misc/extract-file-content.ts` | "Did you mean?" 파일 제안 |
 
@@ -255,7 +281,7 @@ getContextAroundError(content, searchString, contextLines = 5)
 
 | 파일 | 수정 내용 | 줄 수 |
 |------|----------|-------|
-| `src/core/assistant-message/diff.ts` | 8단계 fallback import/사용 | ~10줄 |
+| `src/core/assistant-message/diff.ts` | `findFallbackMatch()` import와 v1·v2의 호출 2곳. Cline의 `lineTrimmedFallbackMatch`·`blockAnchorFallbackMatch`는 인자로 넘긴다 | ~30줄 |
 | `src/integrations/editor/DiffViewProvider.ts` | FileLock import/사용 | ~5줄 |
 | `src/integrations/misc/extract-file-content.ts` | 파일 제안 함수 | ~20줄 |
 

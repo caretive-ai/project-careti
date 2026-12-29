@@ -73,7 +73,7 @@ export const LineTrimmedReplacer: Replacer = function* (content, find) {
 }
 
 /**
- * Stage 3: Block anchor replacer - uses first/last lines as anchors with Levenshtein similarity
+ * Stage 7: Block anchor replacer - uses first/last lines as anchors with Levenshtein similarity
  */
 export const BlockAnchorReplacer: Replacer = function* (content, find) {
 	const originalLines = content.split("\n")
@@ -205,8 +205,10 @@ export const BlockAnchorReplacer: Replacer = function* (content, find) {
 	}
 }
 
+const isWordChar = (char: string) => /[\p{L}\p{N}_$]/u.test(char)
+
 /**
- * Stage 4: Whitespace normalized replacer - collapses multiple spaces
+ * Stage 3: Whitespace normalized replacer - collapses multiple spaces
  */
 export const WhitespaceNormalizedReplacer: Replacer = function* (content, find) {
 	const normalizeWhitespace = (text: string) => text.replace(/\s+/g, " ").trim()
@@ -224,10 +226,17 @@ export const WhitespaceNormalizedReplacer: Replacer = function* (content, find) 
 				if (words.length > 0) {
 					const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+")
 					try {
-						const regex = new RegExp(pattern)
-						const match = line.match(regex)
-						if (match) {
-							yield match[0]
+						// 단어 내부는 매칭하지 않는다. "x = 1"이 "max = 10"의 일부로 잡히면 엉뚱한 곳이 바뀐다
+						for (const match of line.matchAll(new RegExp(pattern, "g"))) {
+							const text = match[0]
+							const before = line[match.index - 1]
+							const after = line[match.index + text.length]
+							const cutsWordBefore = before !== undefined && isWordChar(before) && isWordChar(text[0])
+							const cutsWordAfter = after !== undefined && isWordChar(after) && isWordChar(text[text.length - 1])
+							if (!cutsWordBefore && !cutsWordAfter) {
+								yield text
+								break
+							}
 						}
 					} catch {
 						// Invalid regex pattern, skip
@@ -250,7 +259,7 @@ export const WhitespaceNormalizedReplacer: Replacer = function* (content, find) 
 }
 
 /**
- * Stage 5: Indentation flexible replacer - removes common indentation
+ * Stage 4: Indentation flexible replacer - removes common indentation
  */
 export const IndentationFlexibleReplacer: Replacer = function* (content, find) {
 	const removeIndentation = (text: string) => {
@@ -281,7 +290,7 @@ export const IndentationFlexibleReplacer: Replacer = function* (content, find) {
 }
 
 /**
- * Stage 6: Escape normalized replacer - handles escape sequences
+ * Stage 5: Escape normalized replacer - handles escape sequences
  */
 export const EscapeNormalizedReplacer: Replacer = function* (content, find) {
 	const unescapeString = (str: string): string => {
@@ -336,7 +345,7 @@ export const EscapeNormalizedReplacer: Replacer = function* (content, find) {
 }
 
 /**
- * Stage 7: Trimmed boundary replacer - trims entire search string
+ * Stage 6: Trimmed boundary replacer - trims entire search string
  */
 export const TrimmedBoundaryReplacer: Replacer = function* (content, find) {
 	const trimmedFind = find.trim()
@@ -452,16 +461,18 @@ export const MultiOccurrenceReplacer: Replacer = function* (content, find) {
 }
 
 /**
- * All replacers in order of priority
+ * All replacers in order of priority.
+ * 정규화하면 같아지는 단계(1~6)가 첫 줄과 끝 줄만 보는 유사도 단계(7~8)보다 앞이다.
+ * 유사도 단계는 내용이 다른 블록도 잡을 수 있어서, 더 정확한 근거가 없을 때만 쓴다.
  */
 export const REPLACERS: { name: string; replacer: Replacer }[] = [
 	{ name: "SimpleReplacer", replacer: SimpleReplacer },
 	{ name: "LineTrimmedReplacer", replacer: LineTrimmedReplacer },
-	{ name: "BlockAnchorReplacer", replacer: BlockAnchorReplacer },
 	{ name: "WhitespaceNormalizedReplacer", replacer: WhitespaceNormalizedReplacer },
 	{ name: "IndentationFlexibleReplacer", replacer: IndentationFlexibleReplacer },
 	{ name: "EscapeNormalizedReplacer", replacer: EscapeNormalizedReplacer },
 	{ name: "TrimmedBoundaryReplacer", replacer: TrimmedBoundaryReplacer },
+	{ name: "BlockAnchorReplacer", replacer: BlockAnchorReplacer },
 	{ name: "ContextAwareReplacer", replacer: ContextAwareReplacer },
 	{ name: "MultiOccurrenceReplacer", replacer: MultiOccurrenceReplacer },
 ]

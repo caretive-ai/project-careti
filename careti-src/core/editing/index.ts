@@ -25,4 +25,12 @@ export {
 
 export { withLock, isLocked, getLockedCount, acquireLock, releaseLock } from "./FileLock"
 
+export {
+	type FallbackMatch,
+	type FallbackMatcher,
+	type FallbackOptions,
+	findFallbackMatch,
+	findLineAlignedMatch,
+	type MatchRange,
+} from "./fallback-chain"
 export { levenshtein, similarity } from "./utils/levenshtein"

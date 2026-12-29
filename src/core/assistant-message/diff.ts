@@ -1,12 +1,5 @@
-// CARETI MODIFICATION: Import SmartEditEngine for enhanced fallback matching
-import {
-	WhitespaceNormalizedReplacer,
-	IndentationFlexibleReplacer,
-	EscapeNormalizedReplacer,
-	TrimmedBoundaryReplacer,
-	ContextAwareReplacer,
-	levenshtein,
-} from "@careti/core/editing"
+// CARETI MODIFICATION: 폴백 매칭(careti-src/core/editing)을 가져온다
+import { findFallbackMatch, levenshtein } from "@careti/core/editing"
 
 // Similarity thresholds for block anchor fallback matching
 const SINGLE_CANDIDATE_SIMILARITY_THRESHOLD = 0.0
@@ -227,96 +220,6 @@ function blockAnchorFallbackMatch(originalContent: string, searchContent: string
 	return false
 }
 
-// CARETI MODIFICATION: Enhanced fallback matching using SmartEditEngine replacers
-
-/**
- * Shared runner for SmartEditEngine replacer-based fallbacks.
- * Search blocks from the diff stream carry a trailing newline that the string-based
- * replacers don't expect (e.g. ContextAwareReplacer's last-line anchor would become "").
- * Strip it for matching, then re-consume the newline in the matched range so the
- * replacement doesn't leave a spurious blank line (mirrors exact-match semantics).
- */
-function replacerFallbackMatch(
-	replacer: (content: string, find: string) => Iterable<string>,
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	const hasTrailingNewline = searchContent.endsWith("\n")
-	const search = hasTrailingNewline ? searchContent.slice(0, -1) : searchContent
-	for (const match of replacer(originalContent, search)) {
-		const index = originalContent.indexOf(match, startIndex)
-		if (index !== -1) {
-			let end = index + match.length
-			if (hasTrailingNewline && originalContent[end] === "\n") {
-				end++
-			}
-			return [index, end]
-		}
-	}
-	return false
-}
-
-/**
- * Attempts whitespace-normalized matching using SmartEditEngine's WhitespaceNormalizedReplacer.
- * Collapses multiple whitespaces and compares normalized content.
- */
-function whitespaceNormalizedFallbackMatch(
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	return replacerFallbackMatch(WhitespaceNormalizedReplacer, originalContent, searchContent, startIndex)
-}
-
-/**
- * Attempts indentation-flexible matching using SmartEditEngine's IndentationFlexibleReplacer.
- * Matches content regardless of base indentation level.
- */
-function indentationFlexibleFallbackMatch(
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	return replacerFallbackMatch(IndentationFlexibleReplacer, originalContent, searchContent, startIndex)
-}
-
-/**
- * Attempts escape-normalized matching using SmartEditEngine's EscapeNormalizedReplacer.
- * Handles escape sequences like \n, \t, etc.
- */
-function escapeNormalizedFallbackMatch(
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	return replacerFallbackMatch(EscapeNormalizedReplacer, originalContent, searchContent, startIndex)
-}
-
-/**
- * Attempts trimmed-boundary matching using SmartEditEngine's TrimmedBoundaryReplacer.
- * Trims the entire search string and matches trimmed blocks.
- */
-function trimmedBoundaryFallbackMatch(
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	return replacerFallbackMatch(TrimmedBoundaryReplacer, originalContent, searchContent, startIndex)
-}
-
-/**
- * Attempts context-aware matching using SmartEditEngine's ContextAwareReplacer.
- * Uses first/last lines as context anchors with 50% middle line matching threshold.
- */
-function contextAwareFallbackMatch(
-	originalContent: string,
-	searchContent: string,
-	startIndex: number,
-): [number, number] | false {
-	return replacerFallbackMatch(ContextAwareReplacer, originalContent, searchContent, startIndex)
-}
-
 /**
  * This function reconstructs the file content by applying a streamed diff (in a
  * specialized SEARCH/REPLACE block format) to the original file content. It is designed
@@ -480,81 +383,21 @@ async function constructNewFileContentV1(diffContent: string, originalContent: s
 					searchMatchIndex = exactIndex
 					searchEndIndex = exactIndex + currentSearchContent.length
 				} else {
-					// CARETI MODIFICATION: Enhanced 8-stage fallback matching
-					// Stage 1: Line-trimmed matching
-					const lineMatch = lineTrimmedFallbackMatch(originalContent, currentSearchContent, lastProcessedIndex)
-					if (lineMatch) {
-						;[searchMatchIndex, searchEndIndex] = lineMatch
-					} else {
-						// Stage 2: Whitespace-normalized matching
-						const wsMatch = whitespaceNormalizedFallbackMatch(originalContent, currentSearchContent, lastProcessedIndex)
-						if (wsMatch) {
-							;[searchMatchIndex, searchEndIndex] = wsMatch
-						} else {
-							// Stage 3: Indentation-flexible matching
-							const indentMatch = indentationFlexibleFallbackMatch(
-								originalContent,
-								currentSearchContent,
-								lastProcessedIndex,
-							)
-							if (indentMatch) {
-								;[searchMatchIndex, searchEndIndex] = indentMatch
-							} else {
-								// Stage 4: Escape-normalized matching
-								const escapeMatch = escapeNormalizedFallbackMatch(
-									originalContent,
-									currentSearchContent,
-									lastProcessedIndex,
-								)
-								if (escapeMatch) {
-									;[searchMatchIndex, searchEndIndex] = escapeMatch
-								} else {
-									// Stage 5: Block anchor fallback for larger blocks
-									const blockMatch = blockAnchorFallbackMatch(
-										originalContent,
-										currentSearchContent,
-										lastProcessedIndex,
-									)
-									if (blockMatch) {
-										;[searchMatchIndex, searchEndIndex] = blockMatch
-									} else {
-										// Stage 6: Trimmed boundary matching
-										const trimmedMatch = trimmedBoundaryFallbackMatch(
-											originalContent,
-											currentSearchContent,
-											lastProcessedIndex,
-										)
-										if (trimmedMatch) {
-											;[searchMatchIndex, searchEndIndex] = trimmedMatch
-										} else {
-											// Stage 7: Context-aware matching
-											const contextMatch = contextAwareFallbackMatch(
-												originalContent,
-												currentSearchContent,
-												lastProcessedIndex,
-											)
-											if (contextMatch) {
-												;[searchMatchIndex, searchEndIndex] = contextMatch
-											} else {
-												// Stage 8: Last resort - search entire file from beginning
-												const fullFileIndex = originalContent.indexOf(currentSearchContent, 0)
-												if (fullFileIndex !== -1) {
-													searchMatchIndex = fullFileIndex
-													searchEndIndex = fullFileIndex + currentSearchContent.length
-													if (searchMatchIndex < lastProcessedIndex) {
-														pendingOutOfOrderReplacement = true
-													}
-												} else {
-													throw new Error(
-														`The SEARCH block:\n${currentSearchContent.trimEnd()}\n...does not match anything in the file.`,
-													)
-												}
-											}
-										}
-									}
-								}
-							}
-						}
+					// CARETI MODIFICATION: 폴백 단계와 그 순서는 careti-src/core/editing/fallback-chain.ts에 있다.
+					// 파일 앞쪽의 정확 일치(순서가 뒤바뀐 블록)를 유사도 단계보다 먼저 본다
+					const fallback = findFallbackMatch(originalContent, currentSearchContent, lastProcessedIndex, {
+						lineTrimmed: lineTrimmedFallbackMatch,
+						blockAnchor: blockAnchorFallbackMatch,
+						allowOutOfOrder: true,
+					})
+					if (!fallback) {
+						throw new Error(
+							`The SEARCH block:\n${currentSearchContent.trimEnd()}\n...does not match anything in the file.`,
+						)
+					}
+					;[searchMatchIndex, searchEndIndex] = fallback.range
+					if (fallback.outOfOrder) {
+						pendingOutOfOrderReplacement = true
 					}
 				}
 			}
@@ -859,80 +702,18 @@ class NewFileContentConstructor {
 				this.searchMatchIndex = exactIndex
 				this.searchEndIndex = exactIndex + this.currentSearchContent.length
 			} else {
-				// CARETI MODIFICATION: Enhanced 8-stage fallback matching (V2)
-				// Stage 1: Line-trimmed matching
-				const lineMatch = lineTrimmedFallbackMatch(
-					this.originalContent,
-					this.currentSearchContent,
-					this.lastProcessedIndex,
-				)
-				if (lineMatch) {
-					;[this.searchMatchIndex, this.searchEndIndex] = lineMatch
-				} else {
-					// Stage 2: Whitespace-normalized matching
-					const wsMatch = whitespaceNormalizedFallbackMatch(
-						this.originalContent,
-						this.currentSearchContent,
-						this.lastProcessedIndex,
+				// CARETI MODIFICATION: 폴백 단계와 그 순서는 careti-src/core/editing/fallback-chain.ts에 있다
+				const fallback = findFallbackMatch(this.originalContent, this.currentSearchContent, this.lastProcessedIndex, {
+					lineTrimmed: lineTrimmedFallbackMatch,
+					blockAnchor: blockAnchorFallbackMatch,
+					allowOutOfOrder: false,
+				})
+				if (!fallback) {
+					throw new Error(
+						`The SEARCH block:\n${this.currentSearchContent.trimEnd()}\n...does not match anything in the file.`,
 					)
-					if (wsMatch) {
-						;[this.searchMatchIndex, this.searchEndIndex] = wsMatch
-					} else {
-						// Stage 3: Indentation-flexible matching
-						const indentMatch = indentationFlexibleFallbackMatch(
-							this.originalContent,
-							this.currentSearchContent,
-							this.lastProcessedIndex,
-						)
-						if (indentMatch) {
-							;[this.searchMatchIndex, this.searchEndIndex] = indentMatch
-						} else {
-							// Stage 4: Escape-normalized matching
-							const escapeMatch = escapeNormalizedFallbackMatch(
-								this.originalContent,
-								this.currentSearchContent,
-								this.lastProcessedIndex,
-							)
-							if (escapeMatch) {
-								;[this.searchMatchIndex, this.searchEndIndex] = escapeMatch
-							} else {
-								// Stage 5: Block anchor fallback for larger blocks
-								const blockMatch = blockAnchorFallbackMatch(
-									this.originalContent,
-									this.currentSearchContent,
-									this.lastProcessedIndex,
-								)
-								if (blockMatch) {
-									;[this.searchMatchIndex, this.searchEndIndex] = blockMatch
-								} else {
-									// Stage 6: Trimmed boundary matching
-									const trimmedMatch = trimmedBoundaryFallbackMatch(
-										this.originalContent,
-										this.currentSearchContent,
-										this.lastProcessedIndex,
-									)
-									if (trimmedMatch) {
-										;[this.searchMatchIndex, this.searchEndIndex] = trimmedMatch
-									} else {
-										// Stage 7: Context-aware matching
-										const contextMatch = contextAwareFallbackMatch(
-											this.originalContent,
-											this.currentSearchContent,
-											this.lastProcessedIndex,
-										)
-										if (contextMatch) {
-											;[this.searchMatchIndex, this.searchEndIndex] = contextMatch
-										} else {
-											throw new Error(
-												`The SEARCH block:\n${this.currentSearchContent.trimEnd()}\n...does not match anything in the file.`,
-											)
-										}
-									}
-								}
-							}
-						}
-					}
 				}
+				;[this.searchMatchIndex, this.searchEndIndex] = fallback.range
 			}
 		}
 		if (this.searchMatchIndex < this.lastProcessedIndex) {

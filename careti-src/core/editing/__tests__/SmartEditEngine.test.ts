@@ -77,7 +77,7 @@ return x;`
 		})
 	})
 
-	describe("Stage 3: BlockAnchorReplacer", () => {
+	describe("Stage 7: BlockAnchorReplacer", () => {
 		it("should skip blocks with less than 3 lines", () => {
 			const content = "line1\nline2"
 			const search = "line1\nline2"
@@ -86,7 +86,7 @@ return x;`
 		})
 	})
 
-	describe("Stage 4: WhitespaceNormalizedReplacer", () => {
+	describe("Stage 3: WhitespaceNormalizedReplacer", () => {
 		it("should match with collapsed whitespace", () => {
 			const content = "const   x   =   1;"
 			const search = "const x = 1;"
@@ -102,7 +102,7 @@ return x;`
 		})
 	})
 
-	describe("Stage 5: IndentationFlexibleReplacer", () => {
+	describe("Stage 4: IndentationFlexibleReplacer", () => {
 		it("should match with different base indentation", () => {
 			const content = `    function test() {
         const x = 1;

@@ -13,13 +13,22 @@ export const addSelectedCodeToClineWebview = async (_page: Page) => {
 
 	// Open Code Actions via keyboard for cross-platform reliability
 	await _page.keyboard.press("ControlOrMeta+.")
-	// Wait for the Code Actions UI to appear (listbox or menu depending on platform/version)
+	// CARETI MODIFICATION: 코드 액션 메뉴("Action Widget")가 뜨고 "Add to ..." 항목이 보일 때까지 기다린 뒤 그 항목을 누른다.
+	// 예전에는 화면의 첫 번째 listbox를 기다렸는데, 그것은 메뉴가 아니라 에디터의 전구 아이콘(lightBulbWidget)이다.
+	// 전구가 메뉴보다 먼저 보이면 Enter가 에디터로 들어가 선택한 코드가 지워지고, 채팅 입력창은 빈 채로 남았다.
+	const actionWidget = _page.getByRole("listbox", { name: "Action Widget" })
 	try {
-		await _page.getByRole("listbox").first().waitFor({ state: "visible", timeout: 5000 })
+		await actionWidget.waitFor({ state: "visible", timeout: 10000 })
 	} catch {
+		// 다른 VS Code 버전: 메뉴 형태로 뜨면 첫 항목을 고른다
 		await _page.getByRole("menu").first().waitFor({ state: "visible", timeout: 5000 })
+		await _page.keyboard.press("Enter", { delay: 100 }) // First action - "Add to Cline"
+		return
 	}
-	await _page.keyboard.press("Enter", { delay: 100 }) // First action - "Add to Cline"
+	await actionWidget
+		.getByRole("option", { name: /^Add to / })
+		.first()
+		.click()
 }
 
 export const toggleNotifications = async (_page: Page) => {

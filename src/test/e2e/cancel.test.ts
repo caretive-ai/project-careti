@@ -52,6 +52,13 @@ e2e.describe("Cancel and Interrupt System", () => {
 		const cancelButton = sidebar.getByRole("button", { name: /Cancel/i })
 		await expect(cancelButton).toBeVisible({ timeout: FIRST_RESPONSE_TIMEOUT_MS })
 
+		// 응답이 실제로 흘러나오기 시작한 뒤에 취소한다. 취소 버튼은 요청을 준비하는 단계부터 보이는데,
+		// 그때 취소하면 작업이 아직 기록에 없어 재개 버튼 없이 작업이 닫힌다(Controller.cancelTask).
+		// 느린 러너에서는 준비 단계가 길어 그 구간에 Escape가 들어갔다.
+		await expect(sidebar.getByText(/Streaming chunk 1 of the cancel test response/).first()).toBeVisible({
+			timeout: FIRST_RESPONSE_TIMEOUT_MS,
+		})
+
 		// Cancel using Escape
 		await page.keyboard.press("Escape")
 		await sidebar.page().waitForTimeout(500)

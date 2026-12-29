@@ -61,7 +61,10 @@ npm run tauri build    # 프로덕션 빌드
 - Webview: 154 passing
 - E2E: 12건 (Windows 로컬 통과)
 
-로컬에 오래된 `out/` 폴더가 있으면 mocha 테스트가 `@/`·`@careti/` 경로를 그 안의 예전 컴파일 결과물에서 먼저 읽는다(`src/test/requires.ts`). 로컬 결과가 이상하면 `out/`을 지우고 다시 돌린다.
+mocha 테스트의 require 훅(`src/test/requires.ts`)은 `@/`·`@careti/` 경로를 `out/`의 컴파일 결과물에서 먼저 찾는다. CI는 유닛 테스트 전에 `out/`을 새로 빌드한다(`npm run ci:build`). 그래서 두 가지를 조심한다.
+- 로컬에 오래된 `out/`이 있으면 수정한 소스가 아니라 예전 코드로 테스트가 돈다. 지우거나 `npm run compile-tests`로 다시 만든다.
+- `out/`이 있으면 `@/shared/x`(컴파일본)와 `@shared/x`(소스)는 같은 파일이어도 서로 다른 모듈이다. 모듈 상태를 바꾸는 테스트(가짜 fetch, 싱글턴 교체)는 제품 코드와 같은 경로 표기로 가져와야 한다. 다르게 가져오면 로컬(`out/` 없음)에서는 통과하고 CI에서는 실패한다.
+- PR 전에 `npm run compile-tests` 뒤 `npm run test:unit`을 한 번 더 돌리면 CI와 같은 조건이 된다.
 
 careti-src 테스트는 작성 방식에 따라 러너가 다르다. chai/sinon 테스트는 `.mocharc.json`의 `spec`에, vitest 테스트는 `vitest.config.ts`의 `include`에 경로가 있어야 실행된다.
 

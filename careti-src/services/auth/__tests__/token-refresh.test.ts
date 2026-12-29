@@ -9,13 +9,15 @@
 import { CaretiAuthService } from "@careti/services/auth/CaretiAuthService"
 import { FeatureFlagsProviderFactory, resetFeatureFlagsService } from "@services/feature-flags"
 import { FeatureFlagsService } from "@services/feature-flags/FeatureFlagsService"
+// 제품 코드(CaretiAuthProvider)와 같은 경로 표기로 가져와야 한다. "@/shared/net"으로 가져오면 out/이 있을 때
+// (CI는 테스트 전에 out/을 빌드한다) 컴파일본을 가리켜 제품 코드와 다른 모듈이 되고, 가짜 fetch가 닿지 않는다.
+import { mockFetchForTesting } from "@shared/net"
 import { expect } from "chai"
 import { after, before, beforeEach, describe, it } from "mocha"
 import sinon from "sinon"
 import { HostProvider } from "@/hosts/host-provider"
 import { resetTelemetryService } from "@/services/telemetry"
 import { TelemetryService } from "@/services/telemetry/TelemetryService"
-import { mockFetchForTesting } from "@/shared/net"
 
 const SECRET_KEY = "careti:caretAccountId"
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

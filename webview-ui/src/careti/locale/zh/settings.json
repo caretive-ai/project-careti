@@ -63,6 +63,10 @@
 		"unifiedLanguage": {
 			"label": "语言",
 			"description": "设置AI回复和界面的语言。带有 🎨 的语言支持AI和界面。"
+		},
+		"terminalOutputLineLimit": {
+			"description": "保留的终端输出最大行数。",
+			"label": "终端输出行数限制"
 		}
 	},
 	"buttons": {
@@ -159,7 +163,14 @@
 		"enableHooks": "启用 Hooks",
 		"enableHooksDescription": "允许在 AI 操作前后运行 shell 命令（例如：编辑前进行代码审查）。",
 		"enableSkills": "启用 Skills",
-		"enableSkillsDescription": "允许定义可按需调用的可重用指令集。"
+		"enableSkillsDescription": "允许定义可按需调用的可重用指令集。",
+		"enableBackgroundEdit": "启用后台编辑",
+		"enableBackgroundEditDescription": "无需打开差异视图即可编辑文件。文件会在后台直接写入。",
+		"mentionImageSend": "通过提及发送图片",
+		"mentionImageSendDescription": "允许通过 @ 提及将图片附加到对话中。",
+		"serpApiKey": "SerpAPI 密钥",
+		"serpApiKeyDescription": "用于网络搜索功能的 API 密钥。获取密钥：",
+		"serpApiKeyPlaceholder": "输入你的 SerpAPI 密钥"
 	},
 	"autoApprove": {
 		"title": "自动批准设置",
@@ -231,6 +242,11 @@
 			"label": "启用通知",
 			"shortName": "通知",
 			"description": "当 Careti 需要批准某个步骤或任务完成时，接收系统通知。"
+		},
+		"useWebSearch": {
+			"description": "允许 Careti 使用 SerpAPI 搜索网络以获取最新信息和文档。",
+			"label": "使用网络搜索",
+			"shortName": "搜索"
 		}
 	},
 	"debug": {
@@ -490,7 +506,13 @@
 			"extendedThinkingLink": "思考模式配置",
 			"description1": "LiteLLM 提供统一接口以访问 100 多个 LLM API。请参阅其",
 			"quickstartGuideLink": "快速入门指南",
-			"description2": "了解更多信息。"
+			"description2": "了解更多信息。",
+			"baseUrlRequired": "需要基础 URL",
+			"fetchError": "获取模型失败",
+			"fetchModels": "获取模型",
+			"fetchingModels": "正在获取模型...",
+			"noModelsFound": "未找到模型",
+			"selectModelPlaceholder": "选择模型..."
 		},
 		"bizrouter": {
 			"name": "BizRouter",
@@ -760,5 +782,8 @@
 	"persona": {
 		"enablePersonaSystem": "启用人格系统",
 		"description": "启用人格系统以自定义您的 AI 助手的个性和响应风格。"
+	},
+	"about": {
+		"documentation_detailed": "详细文档"
 	}
 }

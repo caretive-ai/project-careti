@@ -48,7 +48,8 @@
 		"analyzeImagePath": "Путь",
 		"analyzeImageQuestion": "Вопрос",
 		"analyzeImageCompleted": "Анализ изображения завершен",
-		"analyzeImageAnalyzing": "Анализ изображения..."
+		"analyzeImageAnalyzing": "Анализ изображения...",
+		"skillLoaded": "{{brandName}} загрузил навык:"
 	},
 	"image": {
 		"dimensionError": "Размеры изображения превышают 7500px",
@@ -464,5 +465,8 @@
 		"radio2": "Радио 2",
 		"tag": "Тег",
 		"textAreaPlaceholder": "Текстовое поле"
-	}
+	},
+	"explainChanges": "Объяснить изменения",
+	"explaining": "Объяснение...",
+	"planCreated": "План создан"
 }

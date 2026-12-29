@@ -58,6 +58,10 @@
 		"unifiedLanguage": {
 			"label": "Langue",
 			"description": "Definissez la langue pour les reponses de l'IA et l'interface. Les langues avec le symbole supportent a la fois l'IA et l'interface."
+		},
+		"terminalOutputLineLimit": {
+			"description": "Nombre maximal de lignes à conserver dans la sortie du terminal.",
+			"label": "Limite de lignes de la sortie du terminal"
 		}
 	},
 	"buttons": {
@@ -154,7 +158,14 @@
 		"enableHooks": "Activer les hooks",
 		"enableHooksDescription": "Vous permet d'executer des commandes shell avant et apres les actions IA (par exemple, revue de code avant les modifications).",
 		"enableSkills": "Activer les skills",
-		"enableSkillsDescription": "Vous permet de definir des ensembles d'instructions reutilisables qui peuvent etre invoques a la demande."
+		"enableSkillsDescription": "Vous permet de definir des ensembles d'instructions reutilisables qui peuvent etre invoques a la demande.",
+		"enableBackgroundEdit": "Activer les modifications en arrière-plan",
+		"enableBackgroundEditDescription": "Modifier les fichiers sans ouvrir la vue diff. Les fichiers sont écrits directement en arrière-plan.",
+		"mentionImageSend": "Envoyer des images par mention",
+		"mentionImageSendDescription": "Permet de joindre des images à la conversation via les mentions @.",
+		"serpApiKey": "Clé SerpAPI",
+		"serpApiKeyDescription": "Clé API pour la recherche web. Obtenez votre clé sur",
+		"serpApiKeyPlaceholder": "Saisissez votre clé SerpAPI"
 	},
 	"autoApprove": {
 		"title": "Parametres d'approbation automatique",
@@ -226,6 +237,11 @@
 			"label": "Activer les notifications",
 			"shortName": "Notifications",
 			"description": "Recevoir des notifications systeme lorsque Careti necessite une approbation pour une etape ou lorsqu'une tache est terminee."
+		},
+		"useWebSearch": {
+			"description": "Permet à Careti de rechercher sur le web avec SerpAPI des informations et de la documentation à jour.",
+			"label": "Utiliser la recherche web",
+			"shortName": "Recherche"
 		}
 	},
 	"debug": {
@@ -479,7 +495,13 @@
 			"extendedThinkingLink": "la configuration du mode reflexion",
 			"description1": "LiteLLM fournit une interface unifiee pour acceder aux modeles de divers fournisseurs LLM. Consultez leur",
 			"quickstartGuideLink": "guide de demarrage rapide",
-			"description2": "pour plus d'informations."
+			"description2": "pour plus d'informations.",
+			"baseUrlRequired": "L'URL de base est requise",
+			"fetchError": "Échec de la récupération des modèles",
+			"fetchModels": "Récupérer les modèles",
+			"fetchingModels": "Récupération des modèles...",
+			"noModelsFound": "Aucun modèle trouvé",
+			"selectModelPlaceholder": "Sélectionner un modèle..."
 		},
 		"bizrouter": {
 			"name": "BizRouter",
@@ -748,5 +770,20 @@
 		"priceSortingDescription": "Trier par prix, privilegier le fournisseur le moins couteux",
 		"throughputSortingDescription": "Trier par debit, privilegier le debit le plus eleve (peut augmenter le cout)",
 		"latencySortingDescription": "Trier par latence, privilegier le temps de reponse le plus court"
+	},
+	"about": {
+		"documentation_detailed": "Documentation détaillée"
+	},
+	"modeSystem": {
+		"description": "Sélectionnez le mode Careti ou Cline.",
+		"label": "Système de modes",
+		"options": {
+			"careti": "Careti",
+			"cline": "Cline"
+		}
+	},
+	"persona": {
+		"description": "Activez le système de personas pour personnaliser la personnalité et le style de réponse de votre assistant IA.",
+		"enablePersonaSystem": "Activer le système de personas"
 	}
 }

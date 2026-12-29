@@ -47,7 +47,8 @@
 		"analyzeImagePath": "パス",
 		"analyzeImageQuestion": "質問",
 		"analyzeImageCompleted": "画像分析が完了しました",
-		"analyzeImageAnalyzing": "画像を分析中..."
+		"analyzeImageAnalyzing": "画像を分析中...",
+		"skillLoaded": "{{brandName}} がスキルを読み込みました:"
 	},
 	"image": {
 		"dimensionError": "画像の寸法が7500pxを超えています",
@@ -464,5 +465,8 @@
 		"tag": "タグ",
 		"textAreaPlaceholder": "テキストエリア"
 	},
-	"seeNewChanges": "See new changes"
+	"seeNewChanges": "See new changes",
+	"explainChanges": "変更を説明",
+	"explaining": "説明中...",
+	"planCreated": "プランを作成しました"
 }

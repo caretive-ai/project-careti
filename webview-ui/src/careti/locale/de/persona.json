@@ -1,1 +1,20 @@
-{}
+{
+	"infoTextCustomInstructions": "Die Anweisungen der ausgewählten Persona werden in custom_instructions.md (Globale Regeln) gespeichert.",
+	"selector": {
+		"infoTextCustomInstructions": "Die Anweisungen der ausgewählten Persona werden in custom_instructions.md (Globale Regeln) gespeichert.",
+		"description": "Wählen Sie den gewünschten Charakter. Die ausgewählte Persona können Sie im Menü „Regeln“ bearbeiten und in den „Allgemeinen Einstellungen“ ein- oder ausschalten.",
+		"selectButtonText": "Auswählen",
+		"selectedButtonText": "Ausgewählt",
+		"title": "Einstellungen für KI-Agenten-Vorlagencharaktere"
+	},
+	"normalState": "Normales Bild",
+	"selectorDescription": "Wählen Sie den gewünschten Charakter. Die ausgewählte Persona können Sie im Menü „Regeln“ bearbeiten und in den „Allgemeinen Einstellungen“ ein- oder ausschalten.",
+	"selectorTitle": "Einstellungen für KI-Agenten-Vorlagencharaktere",
+	"thinkingState": "Bild beim Nachdenken",
+	"upload": {
+		"error": "Bild-Upload fehlgeschlagen",
+		"normal": "Normales Bild hochladen",
+		"success": "Bild erfolgreich hochgeladen",
+		"thinking": "Bild beim Nachdenken hochladen"
+	}
+}

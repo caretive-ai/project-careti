@@ -48,7 +48,8 @@
 		"analyzeImagePath": "Chemin",
 		"analyzeImageQuestion": "Question",
 		"analyzeImageCompleted": "Analyse de l'image terminee",
-		"analyzeImageAnalyzing": "Analyse de l'image..."
+		"analyzeImageAnalyzing": "Analyse de l'image...",
+		"skillLoaded": "{{brandName}} a chargé la compétence :"
 	},
 	"image": {
 		"dimensionError": "Les dimensions de l'image depassent 7500px",
@@ -464,5 +465,8 @@
 		"radio2": "Radio 2",
 		"tag": "Etiquette",
 		"textAreaPlaceholder": "Zone de texte"
-	}
+	},
+	"explainChanges": "Expliquer les modifications",
+	"explaining": "Explication en cours...",
+	"planCreated": "Plan créé"
 }

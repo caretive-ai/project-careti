@@ -1,1 +1,20 @@
-{}
+{
+	"infoTextCustomInstructions": "Les instructions du persona sélectionné seront enregistrées dans custom_instructions.md (Règles globales).",
+	"selector": {
+		"infoTextCustomInstructions": "Les instructions du persona sélectionné seront enregistrées dans custom_instructions.md (Règles globales).",
+		"description": "Sélectionnez le personnage souhaité. Vous pouvez modifier le persona sélectionné dans le menu « Règles » et l'activer ou le désactiver dans les « Paramètres généraux ».",
+		"selectButtonText": "Sélectionner",
+		"selectedButtonText": "Sélectionné",
+		"title": "Paramètres des personnages modèles de l'agent IA"
+	},
+	"normalState": "Image normale",
+	"selectorDescription": "Sélectionnez le personnage souhaité. Vous pouvez modifier le persona sélectionné dans le menu « Règles » et l'activer ou le désactiver dans les « Paramètres généraux ».",
+	"selectorTitle": "Paramètres des personnages modèles de l'agent IA",
+	"thinkingState": "Image de réflexion",
+	"upload": {
+		"error": "Échec du téléversement de l'image",
+		"normal": "Téléverser l'image normale",
+		"success": "Image téléversée avec succès",
+		"thinking": "Téléverser l'image de réflexion"
+	}
+}

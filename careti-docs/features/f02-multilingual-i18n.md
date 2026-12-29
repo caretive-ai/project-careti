@@ -9,6 +9,8 @@ Careti의 **다국어 지원 시스템**은 **Sovereign Cloud** 원칙(Provider 
 ### **지원 언어 (Sovereign Cloud)**
 - 🇰🇷 **한국어 (ko)**: 완전 번역 및 현지화 (조사 자동 처리 포함) - Careti, Upstage, Naver Cloud
 - 🇺🇸 **영어 (en)**: 기본 언어 및 fallback - Anthropic, OpenAI, xAI 등
+  - 현재 언어에 번역이 없으면 **영어, 그다음 한국어** 순으로 보입니다. 2026-12-30 이전에는 한국어로만 폴백해 다른 언어 UI에 한국어가 섞였습니다.
+  - 7개 언어의 키는 모두 같아야 합니다. `webview-ui/src/careti/utils/__tests__/i18n-locale-parity.test.ts`가 한 언어에만 있거나 빠진 키를 잡습니다. 키를 추가할 때는 7개 언어에 함께 넣습니다.
 - 🇯🇵 **일본어 (ja)**: 번역 지원
 - 🇨🇳 **중국어 (zh)**: 번역 지원 - Qwen, DeepSeek, Doubao, Moonshot 등
 - 🇫🇷 **프랑스어 (fr)**: 번역 지원 - Mistral

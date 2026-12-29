@@ -58,6 +58,10 @@
 		"unifiedLanguage": {
 			"label": "Sprache",
 			"description": "Sprache für KI-Antworten und Oberfläche festlegen. Sprachen mit 🎨 unterstützen sowohl KI als auch UI."
+		},
+		"terminalOutputLineLimit": {
+			"description": "Maximale Anzahl von Zeilen, die aus der Terminalausgabe behalten werden.",
+			"label": "Zeilenlimit der Terminalausgabe"
 		}
 	},
 	"buttons": {
@@ -154,7 +158,14 @@
 		"enableHooks": "Hooks aktivieren",
 		"enableHooksDescription": "Ermöglicht das Ausführen von Shell-Befehlen vor und nach KI-Aktionen (z.B. Code-Review vor Bearbeitungen).",
 		"enableSkills": "Skills aktivieren",
-		"enableSkillsDescription": "Ermöglicht die Definition wiederverwendbarer Anweisungssätze, die bei Bedarf aufgerufen werden können."
+		"enableSkillsDescription": "Ermöglicht die Definition wiederverwendbarer Anweisungssätze, die bei Bedarf aufgerufen werden können.",
+		"enableBackgroundEdit": "Hintergrundbearbeitung aktivieren",
+		"enableBackgroundEditDescription": "Dateien bearbeiten, ohne die Diff-Ansicht zu öffnen. Die Dateien werden direkt im Hintergrund geschrieben.",
+		"mentionImageSend": "Bilder per Erwähnung senden",
+		"mentionImageSendDescription": "Erlaubt das Anhängen von Bildern an die Unterhaltung über @-Erwähnungen.",
+		"serpApiKey": "SerpAPI-Schlüssel",
+		"serpApiKeyDescription": "API-Schlüssel für die Websuche. Ihren Schlüssel erhalten Sie bei",
+		"serpApiKeyPlaceholder": "SerpAPI-Schlüssel eingeben"
 	},
 	"autoApprove": {
 		"title": "Automatische Genehmigungseinstellungen",
@@ -226,6 +237,11 @@
 			"label": "Benachrichtigungen aktivieren",
 			"shortName": "Benachrichtigungen",
 			"description": "Erhalten Sie Systembenachrichtigungen, wenn Careti eine Genehmigung für einen Schritt benötigt oder wenn eine Aufgabe abgeschlossen ist."
+		},
+		"useWebSearch": {
+			"description": "Erlaubt Careti, mit SerpAPI im Web nach aktuellen Informationen und Dokumentation zu suchen.",
+			"label": "Websuche verwenden",
+			"shortName": "Suche"
 		}
 	},
 	"debug": {
@@ -479,7 +495,13 @@
 			"extendedThinkingLink": "Thinking-Modus-Konfiguration",
 			"description1": "LiteLLM bietet eine einheitliche Schnittstelle für den Zugriff auf Modelle verschiedener LLM-Anbieter. Lesen Sie deren",
 			"quickstartGuideLink": "Schnellstartanleitung",
-			"description2": "für weitere Informationen."
+			"description2": "für weitere Informationen.",
+			"baseUrlRequired": "Basis-URL ist erforderlich",
+			"fetchError": "Modelle konnten nicht abgerufen werden",
+			"fetchModels": "Modelle abrufen",
+			"fetchingModels": "Modelle werden abgerufen...",
+			"noModelsFound": "Keine Modelle gefunden",
+			"selectModelPlaceholder": "Modell auswählen..."
 		},
 		"bizrouter": {
 			"name": "BizRouter",
@@ -748,5 +770,20 @@
 		"priceSortingDescription": "Nach Preis sortieren, günstigsten Anbieter priorisieren",
 		"throughputSortingDescription": "Nach Durchsatz sortieren, höchsten Durchsatz priorisieren (kann Kosten erhöhen)",
 		"latencySortingDescription": "Nach Latenz sortieren, niedrigste Antwortzeit priorisieren"
+	},
+	"about": {
+		"documentation_detailed": "Ausführliche Dokumentation"
+	},
+	"modeSystem": {
+		"description": "Careti- oder Cline-Modus auswählen.",
+		"label": "Modussystem",
+		"options": {
+			"careti": "Careti",
+			"cline": "Cline"
+		}
+	},
+	"persona": {
+		"description": "Aktivieren Sie das Persona-System, um Persönlichkeit und Antwortstil Ihres KI-Assistenten anzupassen.",
+		"enablePersonaSystem": "Persona-System aktivieren"
 	}
 }

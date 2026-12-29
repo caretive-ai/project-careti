@@ -150,5 +150,8 @@
 		"title": "Careti Rules & Workflow Management",
 		"docsLink": "Docs",
 		"toggleError": "Rule toggle error"
+	},
+	"modelInfoView": {
+		"tokensSuffix": "/million tokens"
 	}
 }

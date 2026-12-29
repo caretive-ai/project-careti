@@ -107,5 +107,51 @@
 		"deleteTask": "Aufgabe löschen",
 		"deleteTaskAriaLabel": "Aufgabe löschen",
 		"copyTask": "Aufgabe kopieren"
+	},
+	"chatInput": {
+		"placeholder": "@ für Kontext, / für Slash-Befehle und Workflows eingeben, Umschalttaste gedrückt halten, um Dateien/Bilder hineinzuziehen"
+	},
+	"focusChain": {
+		"allTasksCompleted": "Alle Aufgaben wurden abgeschlossen!",
+		"clickToEditTitle": "Klicken, um die To-do-Liste in der Datei zu bearbeiten",
+		"newStepsMessage": "Wenn Sie die Aufgabe fortsetzen, werden neue Schritte erstellt",
+		"todoListLabel": "To-do-Liste"
+	},
+	"modelInfoView": {
+		"tokensSuffix": "/Million Tokens"
+	},
+	"rules": {
+		"action": {
+			"newRuleFile": "Neue Regeldatei..."
+		},
+		"button": {
+			"changePersonaTemplate": "Persona-Vorlage ändern",
+			"selectPersonaTemplate": "Vorlagencharakter auswählen"
+		},
+		"description": {
+			"personaManagement": "Wählen Sie eine KI-Persona, die zu Ihrem Programmierstil und Ihren Vorlieben passt.",
+			"rulesDescription": "Mit Regeln können Sie Vorgaben auf Systemebene festlegen. Sie sind eine dauerhafte Möglichkeit, Kontext und Präferenzen für Ihre Projekte oder global für jede Unterhaltung einzubinden.",
+			"workflowsDescription": "Mit Workflows können Sie eine Abfolge von Schritten festlegen, mit denen Careti wiederkehrende Aufgaben wie das Bereitstellen von Diensten oder das Einreichen von PRs erledigt. Um einen Workflow auszuführen, geben Sie /workflow-name im Chat ein."
+		},
+		"docsLink": "Dokumentation",
+		"section": {
+			"globalRules": "Globale Regeln",
+			"globalWorkflows": "Globale Workflows",
+			"localWorkflows": "Lokale Workflows",
+			"personaManagement": "Persona-Verwaltung",
+			"workspaceRules": "Arbeitsbereichsregeln"
+		},
+		"subTitle": {
+			"CaretiRules": "Careti-Regeln (.agents/context)",
+			"caretiRules": "Careti-Regeln (.agents/context)",
+			"cursorRules": "Cursor-Regeln (.agents/context)",
+			"windsurfRules": "Windsurf-Regeln (.agents/context)"
+		},
+		"tab": {
+			"rules": "Regeln",
+			"workflows": "Workflows"
+		},
+		"title": "Careti-Regeln und Workflow-Verwaltung",
+		"toggleError": "Fehler beim Umschalten der Regel"
 	}
 }

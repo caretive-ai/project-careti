@@ -362,7 +362,8 @@
 				"clearSearch": "검색 지우기",
 				"fetchModelsDescription": "The extension automatically fetches the latest list of models available on ",
 				"linkText": "OpenRouter.",
-				"unsureModelChoice": "If you're unsure which model to choose, Careti works best with "
+				"unsureModelChoice": "If you're unsure which model to choose, Careti works best with ",
+				"featuredModelDescriptionKatcoder": "KAT-Coder 시리즈 중 KwaiKAT의 가장 발전한 에이전트형 코딩 모델"
 			}
 		},
 		"gemini": {

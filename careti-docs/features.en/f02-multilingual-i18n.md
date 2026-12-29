@@ -7,6 +7,8 @@ Careti’s i18n layer supports Korean, English, Japanese, and Chinese with a lig
 ### Supported Languages
 - 🇰🇷 **Korean (ko)**: fully localized (postpositions handled)
 - 🇺🇸 **English (en)**: base language and fallback
+  - When the current language lacks a translation, **English and then Korean** are used. Before 2026-12-30 the only fallback was Korean, so Korean text leaked into other UI languages.
+  - All 7 languages must have the same keys. `webview-ui/src/careti/utils/__tests__/i18n-locale-parity.test.ts` catches keys that exist in only some languages. Add new keys to all 7 languages together.
 - 🇯🇵 **Japanese (ja)**: supported
 - 🇨🇳 **Chinese (zh)**: supported
 

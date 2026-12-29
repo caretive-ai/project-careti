@@ -47,6 +47,10 @@
 		"unifiedLanguage": {
 			"label": "言語",
 			"description": "AI応答と言語のインターフェースを設定します。🎨の言語はAIとUIの両方をサポートします。"
+		},
+		"terminalOutputLineLimit": {
+			"description": "ターミナル出力から保持する最大行数。",
+			"label": "ターミナル出力の行数制限"
 		}
 	},
 	"buttons": {
@@ -143,7 +147,14 @@
 		"enableHooks": "Hooksを有効にする",
 		"enableHooksDescription": "AIアクションの前後にシェルコマンドを実行できます（例：編集前のコードレビュー）。",
 		"enableSkills": "Skillsを有効にする",
-		"enableSkillsDescription": "オンデマンドで呼び出せる再利用可能な指示セットを定義できます。"
+		"enableSkillsDescription": "オンデマンドで呼び出せる再利用可能な指示セットを定義できます。",
+		"enableBackgroundEdit": "バックグラウンド編集を有効にする",
+		"enableBackgroundEditDescription": "差分ビューを開かずにファイルを編集します。ファイルはバックグラウンドで直接書き込まれます。",
+		"mentionImageSend": "メンションで画像を送信",
+		"mentionImageSendDescription": "@ メンションで会話に画像を添付できるようにします。",
+		"serpApiKey": "SerpAPI キー",
+		"serpApiKeyDescription": "ウェブ検索機能用の API キーです。キーの取得先:",
+		"serpApiKeyPlaceholder": "SerpAPI キーを入力"
 	},
 	"autoApprove": {
 		"title": "自動承認設定",
@@ -215,6 +226,11 @@
 			"label": "通知を有効にする",
 			"shortName": "通知",
 			"description": "Caretiが進行のために承認が必要な場合、またはタスクが完了したときにシステム通知を受け取ります。"
+		},
+		"useWebSearch": {
+			"description": "Careti が SerpAPI を使って最新の情報やドキュメントをウェブ検索できるようにします。",
+			"label": "ウェブ検索を使用",
+			"shortName": "検索"
 		}
 	},
 	"debug": {
@@ -490,7 +506,13 @@
 			"extendedThinkingLink": "思考モード構成",
 			"description1": "LiteLLMは、100以上のLLM APIへの統合インターフェースを提供します。詳細については、その",
 			"quickstartGuideLink": "クイックスタートガイド",
-			"description2": "を参照してください。"
+			"description2": "を参照してください。",
+			"baseUrlRequired": "ベース URL が必要です",
+			"fetchError": "モデルの取得に失敗しました",
+			"fetchModels": "モデルを取得",
+			"fetchingModels": "モデルを取得中...",
+			"noModelsFound": "モデルが見つかりません",
+			"selectModelPlaceholder": "モデルを選択..."
 		},
 		"bizrouter": {
 			"name": "BizRouter",
@@ -760,5 +782,8 @@
 	"persona": {
 		"enablePersonaSystem": "ペルソナシステムを有効にする",
 		"description": "ペルソナシステムを有効にして、AIアシスタントの個性と応答スタイルをカスタマイズします。"
+	},
+	"about": {
+		"documentation_detailed": "詳細ドキュメント"
 	}
 }

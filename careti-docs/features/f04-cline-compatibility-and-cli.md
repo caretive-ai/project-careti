@@ -49,6 +49,13 @@ CLI 세션은 기본적으로 **Cline 프롬프트 시스템**으로 시작해 �
 - **`src/core/controller/state/installClineCli.ts`**: 모드에 따라 `npm install -g @caretive/careti-cli` 또는 `cline` 명령 실행.
 - **`cli/pkg/cli/task/manager.go`**: CLI 시작 시 `Caretsystem.SetPromptSystemMode("cline")`로 호환 모드 고정.
 
+### 1-1. Careti 모드 시스템에서 하지 않는 Cline 호출
+듀얼 모드는 유지하되, Careti 모드 시스템에서는 Cline 서버나 Cline 확장을 전제로 한 동작을 하지 않습니다. Cline 모드 시스템(듀얼 계정 경로)의 동작은 그대로입니다.
+- **공지 배너**(`src/services/banner/BannerService.ts`): Cline 서버의 공지입니다. Careti 모드 시스템에서는 조회하지 않습니다. 판정은 `careti-src/core/modes/mode-system.ts`에 있습니다.
+- **오류 수집 대상**(`PostHogClientProvider.eventFilter`): 원본은 스택에 `cline`이 있거나 Cline 확장 경로(`saoudrizwan`)일 때만 보냅니다. Careti 확장 경로(`<게시자>.<이름>`)의 예외도 수집 대상에 넣었습니다(`careti-src/services/logging/own-extension.ts`).
+- **웹뷰 HTML**(`src/core/webview/WebviewProvider.ts`): 접속 허용 목록(CSP `connect-src`)에 `https://*.careti.ai`를 넣고, 제목을 현재 브랜드 이름으로 바꿨습니다(`careti-src/core/webview/webview-html.ts`).
+- **정하지 못한 것**: 텔레메트리 호스트(`posthog-config.ts`의 `https://data.cline.bot`)는 그대로입니다. Careti가 쓸 호스트와 키가 정해져야 바꿀 수 있습니다. 키가 없으면 텔레메트리는 전송되지 않습니다.
+
 ### 2. Webview (UI & 감지)
 - **`webview-ui/src/components/common/CliInstallBanner.tsx`**: 현재 모드에 따라 Careti CLI 또는 Cline CLI 설치 배너 노출.
 - **`src/utils/cli-detector.ts`**: `isCaretCliInstalled` 함수 추가. `binary version` 명령으로 Careti/Cline CLI 설치 여부 각각 확인.

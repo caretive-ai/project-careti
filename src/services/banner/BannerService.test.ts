@@ -12,6 +12,9 @@ import type { Controller } from "@/core/controller"
 import { Logger } from "../logging/Logger"
 import { BannerService } from "./BannerService"
 
+// CARETI MODIFICATION: 배너는 Cline 모드 시스템에서만 조회한다. 이 테스트들은 Cline 모드의 동작을 본다
+const clineModeState = (key: string) => (key === "caretModeSystem" ? "cline" : [])
+
 describe("BannerService", () => {
 	let sandbox: sinon.SinonSandbox
 	let bannerService: BannerService
@@ -28,7 +31,7 @@ describe("BannerService", () => {
 			stateManager: {
 				getApiConfiguration: () => ({}),
 				getGlobalSettingsKey: () => undefined,
-				getGlobalStateKey: () => [],
+				getGlobalStateKey: clineModeState,
 			} as any,
 		}
 
@@ -213,7 +216,7 @@ describe("BannerService", () => {
 						openAiApiKey: "sk-test-key",
 					}),
 					getGlobalSettingsKey: () => undefined,
-					getGlobalStateKey: () => [],
+					getGlobalStateKey: clineModeState,
 				} as any,
 			}
 			// Reinitialize with new controller
@@ -251,7 +254,7 @@ describe("BannerService", () => {
 						apiKey: "sk-ant-test", // Has Anthropic key but not OpenAI
 					}),
 					getGlobalSettingsKey: () => undefined,
-					getGlobalStateKey: () => [],
+					getGlobalStateKey: clineModeState,
 				} as any,
 			}
 			// Reinitialize with new controller
@@ -288,7 +291,7 @@ describe("BannerService", () => {
 						apiKey: "sk-ant-test", // Has Anthropic key
 					}),
 					getGlobalSettingsKey: () => undefined,
-					getGlobalStateKey: () => [],
+					getGlobalStateKey: clineModeState,
 				} as any,
 			}
 			// Reinitialize with new controller

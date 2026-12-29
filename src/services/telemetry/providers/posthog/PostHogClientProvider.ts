@@ -1,3 +1,5 @@
+// CARETI MODIFICATION: 오류 수집 대상 판정
+import { isOwnExtensionStacktrace } from "@careti/services/logging/own-extension"
 import { EventMessage, PostHog } from "posthog-node"
 import { posthogConfig } from "@/shared/services/config/posthog-config"
 
@@ -44,6 +46,10 @@ export class PostHogClientProvider {
 		// Check if any exception is from Cline
 		for (let i = 0; i < exceptionList.length; i++) {
 			const stacktrace = exceptionList[i].stacktrace
+			// CARETI MODIFICATION: Careti 확장에서 난 예외도 수집한다 (아래 원본은 Cline 확장 경로만 본다)
+			if (isOwnExtensionStacktrace(stacktrace)) {
+				return event
+			}
 			// Fast check: error message contains "cline"
 			if (stacktrace?.value?.toLowerCase().includes("cline")) {
 				return event

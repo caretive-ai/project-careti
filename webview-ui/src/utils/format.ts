@@ -1,3 +1,4 @@
+import { formatTimestampLocalized } from "@/careti/utils/date-format"
 import prettyBytes from "pretty-bytes"
 
 export function formatLargeNumber(num: number): string {
@@ -59,19 +60,9 @@ export function formatCreditsBalance(microcredits: number): number {
 	return microcredits / 10000
 }
 
+// CARETI MODIFICATION: 날짜를 UI 언어에 맞춰 표시한다 (이슈 #11)
 export function formatTimestamp(timestamp: string): string {
-	const date = new Date(timestamp)
-
-	const dateFormatter = new Intl.DateTimeFormat("en-US", {
-		month: "2-digit",
-		day: "2-digit",
-		year: "2-digit",
-		hour: "numeric",
-		minute: "2-digit",
-		hour12: true,
-	})
-
-	return dateFormatter.format(date)
+	return formatTimestampLocalized(timestamp)
 }
 
 export function formatSize(bytes?: number) {

@@ -4,6 +4,7 @@ import { VSCodeButton, VSCodeCheckbox, VSCodeRadio, VSCodeRadioGroup, VSCodeText
 import Fuse, { FuseResult } from "fuse.js"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { Virtuoso } from "react-virtuoso"
+import { formatTaskDate } from "@/careti/utils/date-format"
 import { t } from "@/careti/utils/i18n"
 import DangerButton from "@/components/common/DangerButton"
 // CARETI MODIFICATION: Import platform config for standalone mode
@@ -202,20 +203,8 @@ const HistoryView = ({ onDone }: HistoryViewProps) => {
 		[fetchTotalTasksSize],
 	)
 
-	const formatDate = useCallback((timestamp: number) => {
-		const date = new Date(timestamp)
-		return date
-			?.toLocaleString("en-US", {
-				month: "long",
-				day: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-				hour12: true,
-			})
-			.replace(", ", " ")
-			.replace(" at", ",")
-			.toUpperCase()
-	}, [])
+	// CARETI MODIFICATION: 날짜를 UI 언어에 맞춰 표시한다 (이슈 #11)
+	const formatDate = useCallback((timestamp: number) => formatTaskDate(timestamp), [])
 
 	const fuse = useMemo(() => {
 		return new Fuse(tasks, {

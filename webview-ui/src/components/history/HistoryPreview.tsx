@@ -1,6 +1,7 @@
 import { StringRequest } from "@shared/proto/cline/common"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { memo, useState } from "react"
+import { formatTaskDate } from "@/careti/utils/date-format"
 import { t } from "@/careti/utils/i18n"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { TaskServiceClient } from "@/services/grpc-client"
@@ -24,20 +25,8 @@ const HistoryPreview = ({ showHistoryView }: HistoryPreviewProps) => {
 		setIsExpanded(!isExpanded)
 	}
 
-	const formatDate = (timestamp: number) => {
-		const date = new Date(timestamp)
-		return date
-			?.toLocaleString("en-US", {
-				month: "long",
-				day: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-				hour12: true,
-			})
-			.replace(", ", " ")
-			.replace(" at", ",")
-			.toUpperCase()
-	}
+	// CARETI MODIFICATION: 날짜를 UI 언어에 맞춰 표시한다 (이슈 #11)
+	const formatDate = (timestamp: number) => formatTaskDate(timestamp)
 
 	return (
 		<div style={{ flexShrink: 0 }}>

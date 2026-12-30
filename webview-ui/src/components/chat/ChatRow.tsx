@@ -1,13 +1,13 @@
 import { COMMAND_OUTPUT_STRING, COMMAND_REQ_APP_STRING } from "@shared/combineCommandSequences"
 import {
-    ClineApiReqInfo,
-    ClineAskQuestion,
-    ClineAskUseMcpServer,
-    ClineMessage,
-    ClinePlanModeResponse,
-    ClineSayGenerateExplanation, // CARETI MODIFICATION: Added for generate_explanation UI
-    ClineSayTool,
-    COMPLETION_RESULT_CHANGES_FLAG,
+	ClineApiReqInfo,
+	ClineAskQuestion,
+	ClineAskUseMcpServer,
+	ClineMessage,
+	ClinePlanModeResponse,
+	ClineSayGenerateExplanation, // CARETI MODIFICATION: Added for generate_explanation UI
+	ClineSayTool,
+	COMPLETION_RESULT_CHANGES_FLAG,
 } from "@shared/ExtensionMessage"
 import { BooleanRequest, EmptyRequest, StringRequest } from "@shared/proto/cline/common"
 import { VSCodeButton, VSCodeProgressRing } from "@vscode/webview-ui-toolkit/react"
@@ -184,8 +184,14 @@ export const ChatRowContent = memo(
 		clineMessages = [],
 	}: ChatRowContentProps) => {
 		// CARETI MODIFICATION: Use featureConfig from ExtensionState instead of getCurrentFeatureConfig
-		const { mcpServers, mcpMarketplaceCatalog, onRelinquishControl, enablePersonaSystem, featureConfig, vscodeTerminalExecutionMode } =
-			useExtensionState()
+		const {
+			mcpServers,
+			mcpMarketplaceCatalog,
+			onRelinquishControl,
+			enablePersonaSystem,
+			featureConfig,
+			vscodeTerminalExecutionMode,
+		} = useExtensionState()
 
 		// CARETI MODIFICATION: Get persona profile from Careti context
 		const { personaProfile } = useCaretiState()
@@ -1271,9 +1277,7 @@ export const ChatRowContent = memo(
 								{tool.operationIsLocatedInWorkspace === false &&
 									toolIcon("sign-out", "yellow", -90, t("tool.externalSearch", "chat"))}
 								<span style={{ fontWeight: "bold" }}>
-									{message.type === "ask"
-										? t("tool.webSearchWants", "chat")
-										: t("tool.webSearchDid", "chat")}
+									{message.type === "ask" ? t("tool.webSearchWants", "chat") : t("tool.webSearchDid", "chat")}
 								</span>
 							</div>
 							<div
@@ -1875,8 +1879,8 @@ export const ChatRowContent = memo(
 									</span>
 								</div>
 								<div style={{ color: "var(--vscode-foreground)", opacity: 0.9, marginBottom: 8 }}>
-									Since you're experiencing repeated shell integration issues, we recommend switching
-									to Background Terminal mode for better reliability.
+									Since you're experiencing repeated shell integration issues, we recommend switching to
+									Background Terminal mode for better reliability.
 								</div>
 								<button
 									style={{
@@ -1898,9 +1902,7 @@ export const ChatRowContent = memo(
 									onClick={async () => {
 										try {
 											// Enable background terminal execution mode
-											await UiServiceClient.setTerminalExecutionMode(
-												BooleanRequest.create({ value: true }),
-											)
+											await UiServiceClient.setTerminalExecutionMode(BooleanRequest.create({ value: true }))
 										} catch (error) {
 											console.error("Failed to enable background terminal:", error)
 										}

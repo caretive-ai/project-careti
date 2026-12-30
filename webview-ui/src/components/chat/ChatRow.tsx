@@ -17,6 +17,7 @@ import { useSize } from "react-use"
 import styled from "styled-components"
 // CARETI MODIFICATION: PersonaAvatar import for persona system
 import PersonaAvatar from "@/careti/components/PersonaAvatar"
+import PersonaMessageLayout from "@/careti/components/PersonaMessageLayout"
 import { useCaretiState } from "@/careti/context/CaretiStateContext"
 // CARETI MODIFICATION: use brand-aware generated assets path for image fallback
 import { getBrandGeneratedAssetsDirName } from "@/careti/utils/brand-utils"
@@ -117,7 +118,8 @@ export const ProgressIndicator = () => (
 	</div>
 )
 
-const Markdown = memo(({ markdown }: { markdown?: string }) => {
+// CARETI MODIFICATION: avatar를 받으면 본문 왼쪽에 띄운다 (#13)
+const Markdown = memo(({ markdown, avatar }: { markdown?: string; avatar?: React.ReactNode }) => {
 	return (
 		<div
 			style={{
@@ -127,7 +129,9 @@ const Markdown = memo(({ markdown }: { markdown?: string }) => {
 				marginTop: -15,
 				overflow: "hidden", // contain child margins so that parent diff matches height of children
 			}}>
-			<MarkdownBlock markdown={markdown} />
+			<PersonaMessageLayout avatar={avatar}>
+				<MarkdownBlock markdown={markdown} />
+			</PersonaMessageLayout>
 		</div>
 	)
 })
@@ -1555,38 +1559,33 @@ export const ChatRowContent = memo(
 						)
 					case "text":
 						return (
-							<div style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-								{/* CARETI MODIFICATION: Hide PersonaAvatar when 3D avatar is enabled */}
-								{featureConfig?.showPersonaSettings && enablePersonaSystem && !featureConfig?.avatarEnabled && (
-									<PersonaAvatar
-										isThinking={false}
-										personaProfile={personaProfile}
-										size={64}
-										style={{
-											marginTop: "2px",
-											flexShrink: 0,
+							<WithCopyButton
+								onMouseUp={handleMouseUp}
+								position="bottom-right"
+								ref={contentRef}
+								textToCopy={message.text}>
+								{/* CARETI MODIFICATION: 아바타를 본문 옆 칸이 아니라 본문 안 왼쪽에 띄워, 아바타 아래로는 본문이 전체 폭을 쓴다 (#13) */}
+								<Markdown
+									avatar={
+										// CARETI MODIFICATION: Hide PersonaAvatar when 3D avatar is enabled
+										featureConfig?.showPersonaSettings &&
+										enablePersonaSystem &&
+										!featureConfig?.avatarEnabled ? (
+											<PersonaAvatar isThinking={false} personaProfile={personaProfile} size={64} />
+										) : null
+									}
+									markdown={message.text}
+								/>
+								{quoteButtonState.visible && (
+									<QuoteButton
+										left={quoteButtonState.left}
+										onClick={() => {
+											handleQuoteClick()
 										}}
+										top={quoteButtonState.top}
 									/>
 								)}
-								<div style={{ flex: 1, minWidth: 0 }}>
-									<WithCopyButton
-										onMouseUp={handleMouseUp}
-										position="bottom-right"
-										ref={contentRef}
-										textToCopy={message.text}>
-										<Markdown markdown={message.text} />
-										{quoteButtonState.visible && (
-											<QuoteButton
-												left={quoteButtonState.left}
-												onClick={() => {
-													handleQuoteClick()
-												}}
-												top={quoteButtonState.top}
-											/>
-										)}
-									</WithCopyButton>
-								</div>
-							</div>
+							</WithCopyButton>
 						)
 					case "reasoning":
 						// CARETI MODIFICATION: Skip rendering here - reasoning is handled by RequestStartRow

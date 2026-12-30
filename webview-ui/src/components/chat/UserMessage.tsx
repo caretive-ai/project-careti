@@ -2,6 +2,7 @@ import { CheckpointRestoreRequest } from "@shared/proto/cline/checkpoints"
 import { ClineCheckpointRestore } from "@shared/WebviewMessage"
 import React, { forwardRef, useRef, useState } from "react"
 import DynamicTextArea from "react-textarea-autosize"
+import { CHAT_FONT_SIZE } from "@/careti/utils/chat-typography"
 import { t } from "@/careti/utils/i18n"
 import Thumbnails from "@/components/common/Thumbnails"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -94,6 +95,8 @@ const UserMessage: React.FC<UserMessageProps> = ({ text, images, files, messageT
 				color: "var(--vscode-badge-foreground)",
 				borderRadius: "3px",
 				padding: "9px",
+				// CARETI MODIFICATION: 대화 본문은 에디터 글자 크기를 따른다 (#13)
+				fontSize: CHAT_FONT_SIZE,
 				whiteSpace: "pre-line",
 				wordWrap: "break-word",
 			}}>

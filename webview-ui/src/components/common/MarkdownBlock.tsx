@@ -9,6 +9,7 @@ import remarkGfm from "remark-gfm"
 import styled from "styled-components"
 import type { Node } from "unist"
 import { visit } from "unist-util-visit"
+import { CHAT_FONT_SIZE } from "@/careti/utils/chat-typography"
 import { t } from "@/careti/utils/i18n"
 import { CODE_BLOCK_BG_COLOR } from "@/components/common/CodeBlock"
 import MermaidBlock from "@/components/common/MermaidBlock"
@@ -272,7 +273,8 @@ const StyledMarkdown = styled.div<{ compact?: boolean }>`
 		"Open Sans",
 		"Helvetica Neue",
 		sans-serif;
-	font-size: var(--vscode-font-size, 13px);
+	/* CARETI MODIFICATION: 대화 본문은 에디터 글자 크기를 따른다 (#13) */
+	font-size: ${CHAT_FONT_SIZE};
 
 	p,
 	li,
@@ -306,7 +308,7 @@ const StyledMarkdown = styled.div<{ compact?: boolean }>`
 		border-collapse: collapse;
 		width: 100%;
 		margin: 12px 0;
-		font-size: var(--vscode-font-size, 13px);
+		font-size: ${CHAT_FONT_SIZE};
 	}
 
 	th,

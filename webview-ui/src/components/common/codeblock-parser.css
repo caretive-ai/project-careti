@@ -157,13 +157,15 @@
 /* Deletion (for diffs) */
 .hljs-deletion {
 	background-color: var(--vscode-diffEditor-removedTextBackground);
-	color: var(--vscode-diffEditor-removedLineBackground);
+	/* CARETI MODIFICATION: 글자색으로 반투명 배경색을 쓰면 글자가 보이지 않는다 (#10) */
+	color: var(--vscode-editor-foreground);
 }
 
 /* Addition (for diffs) */
 .hljs-addition {
 	background-color: var(--vscode-diffEditor-insertedTextBackground);
-	color: var(--vscode-diffEditor-insertedLineBackground);
+	/* CARETI MODIFICATION: 글자색으로 반투명 배경색을 쓰면 글자가 보이지 않는다 (#10) */
+	color: var(--vscode-editor-foreground);
 }
 
 /* Section headers - slightly emphasized */

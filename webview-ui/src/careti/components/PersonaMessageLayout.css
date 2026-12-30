@@ -1,0 +1,10 @@
+/*
+ * 띄운 아바타 옆에 놓이는 목록.
+ * 일반 블록인 목록은 줄만 좁아지고 상자는 그대로라서, 글머리 기호가 아바타 위에 겹친다.
+ * 목록을 독립된 서식 영역으로 만들면 목록 전체가 아바타 옆으로 비켜난다.
+ * 코드 블록(overflow)과 표는 원래 독립된 영역이라 따로 손대지 않는다.
+ */
+.careti-persona-message ul,
+.careti-persona-message ol {
+	display: flow-root;
+}

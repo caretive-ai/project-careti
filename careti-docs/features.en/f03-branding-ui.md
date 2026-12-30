@@ -35,6 +35,13 @@ webview-ui/src/careti/styles/
 └── CaretWelcome.css
 ```
 
+## 👓 Chat Readability
+
+- **Font size**: chat body text (assistant markdown, user messages) follows the editor font size (`editor.fontSize`). The value lives in one place: `CHAT_FONT_SIZE` in `webview-ui/src/careti/utils/chat-typography.ts`. It falls back to the UI font size, then 13px. Tool headers, buttons and the task header keep the UI font size. There is no separate chat font size setting (issue #13).
+- **Code block colors**: `webview-ui/src/components/common/codeblock-parser.css` picks syntax colors from VS Code color variables (`--vscode-*`). A webview does not receive the theme's token colors, so code blocks cannot match the editor exactly (issue #10).
+- **Contrast test**: `webview-ui/src/careti/utils/__tests__/code-block-contrast.test.ts` computes the contrast of every token color against the background in four default themes and requires 3:1 or more. A color variable the test does not know fails it; add the value to the theme table in the test.
+- **Diff lines**: added/removed lines color the background only and keep the editor foreground for text. Using a translucent background variable as the text color makes the text invisible.
+
 ## 📐 Brand-Name Usage Guidelines
 
 Branding depends on the target audience:
